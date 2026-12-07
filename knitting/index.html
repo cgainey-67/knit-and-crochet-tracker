@@ -623,7 +623,7 @@ function toolsUI(){
   const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser']];const m=marks();
   $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
    MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvColor===c}"></button>`).join('')+
-   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Row marker</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
+   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
   $('#pvBody').classList.toggle('draw',['hl','pen','note','erase'].includes(pvTool));
 }
 $('#pvTools').addEventListener('click',e=>{
@@ -631,6 +631,7 @@ $('#pvTools').addEventListener('click',e=>{
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
   if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);commit()}return}
   if(t==='up'||t==='down'){rowStep(t==='up'?-1:1);return}
+  if(t==='left'||t==='right'){if(!m.row)return;const c=colOk(m.col||{x:500-CW/2}),x=Math.round(Math.max(0,Math.min(1000-c.w,c.x+(t==='left'?-c.w:c.w))));if(x===c.x)return;snap();m.col={x,w:c.w};commit();return}
   if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h};commit();return}
   if(t==='row'){snap();if(m.row){m.row=null;m.col=null}else{m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
     const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w){pvUndo.pop();return}const r=w.getBoundingClientRect();m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))}}
