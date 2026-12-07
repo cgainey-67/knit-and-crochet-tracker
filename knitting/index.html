@@ -109,14 +109,21 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pv{width:min(980px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none}
 #pv{position:fixed;touch-action:manipulation}
 #pv[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-.pvh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1.5px solid var(--line)}
-.pvh strong{flex:1 1 160px;overflow-wrap:anywhere}
+.pvh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.pvh>button{min-height:36px;min-width:40px;padding:0 10px;font-size:15px}
+#pv button{-webkit-tap-highlight-color:transparent}
+.pvh.min #pvTools,.pvh.min #pvVS{display:none}
+.pvh strong{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
 #pvBody{overflow:auto;background:light-dark(#ddd5ca,#14110e);padding:12px;display:grid;gap:12px;justify-items:center;align-content:start}
 #pvBody canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);max-width:none;display:block}
 .pvt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
-.pvt button{min-height:40px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
+.pvt{gap:5px}
+.pvt button{min-height:36px;padding:0 9px;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+.pvt .ic{min-width:38px;padding:0;font-size:15px}
+.pvt .tab{border-radius:99px;background:transparent;border-color:var(--line);color:var(--mute)}.pvt .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pvt .sep{width:1px;align-self:stretch;background:var(--line);margin:2px 2px}
 .pvt button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
-.pvt .sw{width:32px;min-width:32px;min-height:32px;padding:0;border-radius:99px;border:2px solid var(--line)}
+.pvt .sw{width:28px;min-width:28px;min-height:28px;padding:0;border-radius:99px;border:2px solid var(--line)}
 .pvt .sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;background:var(--c)}
 .pgw{position:relative}
 .pgw svg.mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -138,9 +145,9 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pvKey .kh button{min-height:34px;padding:0 10px;font-size:13px}
 #pvKey canvas{display:block;margin:0 auto;max-width:100%;background:#fff}
 #pvKey.min canvas{display:none}
-#pvWake{font-size:12px;color:var(--mute);flex-basis:100%;margin-top:-4px}#pvWake:empty{display:none}
-#pvTools .cnt{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;background:var(--blush);border-radius:10px;padding:2px 4px 2px 10px}#pvTools .cnt b{min-width:24px;text-align:center}#pvTools .cnt i{font-weight:400;font-style:normal;color:var(--mute);padding-right:6px}#pvTools .cnt button{min-height:36px;min-width:36px;padding:0}
-#pvVS{width:100%;font-size:14px;background:var(--blush);border-radius:8px;padding:6px 10px}#pvVS[hidden]{display:none}
+#pvWake{font-size:12px;color:var(--mute);flex-basis:100%;margin-top:-4px;line-height:1.2}#pvWake:empty{display:none}
+#pvTools .cnt{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;background:var(--blush);border-radius:10px;padding:2px 4px 2px 10px}#pvTools .cnt b{min-width:24px;text-align:center}#pvTools .cnt i{font-weight:400;font-style:normal;color:var(--mute);padding-right:6px}#pvTools .cnt button{min-height:32px;min-width:32px;padding:0}
+#pvVS{width:100%;font-size:13px;background:var(--blush);border-radius:8px;padding:6px 10px}#pvVS[hidden]{display:none}
 #pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
 #pvNote[hidden]{display:none}
 .pats{display:grid;gap:8px}
@@ -224,7 +231,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><span id="pvWake" role="status"></span><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
 {
@@ -599,6 +606,8 @@ async function openPdf(id,name){
     const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();await drawPdf()}
   catch(err){$('#pvBody').innerHTML='<p class="lbl">This pattern could not be opened here. Check your connection and try again.</p>'}
 }
+function pvMinUI(){let mn=false;try{mn=localStorage.getItem('hn-pvmin')==='1'}catch(_){}$('#pv .pvh').classList.toggle('min',mn);const b=$('#pvMin');b.textContent=mn?'▾':'▴';b.setAttribute('aria-label',mn?'Show toolbar':'Hide toolbar');b.setAttribute('aria-expanded',String(!mn))}
+$('#pvMin').onclick=()=>{let mn=false;try{mn=localStorage.getItem('hn-pvmin')==='1';localStorage.setItem('hn-pvmin',mn?'0':'1')}catch(_){}pvMinUI()};pvMinUI();
 $('#pvX').onclick=()=>{pvJob++;$('#pv').close()};
 $('#pv').addEventListener('close',()=>{wakeOff();pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
 // ---- markup ----
@@ -638,14 +647,14 @@ const WAKEVID='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE
 let wakeLock=null,wakeVid=null,wakeWant=false;
 function wakeSay(t){$('#pvWake').textContent=t}
 function wakeVideo(){try{if(!wakeVid){wakeVid=document.createElement('video');wakeVid.setAttribute('playsinline','');wakeVid.setAttribute('muted','');wakeVid.muted=true;wakeVid.loop=true;wakeVid.src=WAKEVID;wakeVid.setAttribute('aria-hidden','true');wakeVid.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';document.body.appendChild(wakeVid)}
-  const pr=wakeVid.play();if(pr&&pr.then)pr.then(()=>{if(wakeWant&&!wakeLock)wakeSay('Screen stays on while this pattern is open.')}).catch(()=>{if(wakeWant&&!wakeLock)wakeSay('Your phone may still go to sleep. You can change Auto-Lock in Settings.')})}catch(_){wakeSay('Your phone may still go to sleep. You can change Auto-Lock in Settings.')}}
+  const pr=wakeVid.play();if(pr&&pr.then)pr.then(()=>{if(wakeWant&&!wakeLock)wakeSay('Screen stays on')}).catch(()=>{if(wakeWant&&!wakeLock)wakeSay('Screen may sleep (see Auto-Lock in Settings)')})}catch(_){wakeSay('Screen may sleep (see Auto-Lock in Settings)')}}
 async function wakeOn(){wakeWant=true;wakeSay('');
-  if('wakeLock' in navigator){try{const l=await navigator.wakeLock.request('screen');if(!wakeWant){l.release().catch(()=>{});return}wakeLock=l;l.addEventListener('release',()=>{if(wakeLock===l)wakeLock=null});wakeSay('Screen stays on while this pattern is open.');return}catch(_){}}
+  if('wakeLock' in navigator){try{const l=await navigator.wakeLock.request('screen');if(!wakeWant){l.release().catch(()=>{});return}wakeLock=l;l.addEventListener('release',()=>{if(wakeLock===l)wakeLock=null});wakeSay('Screen stays on');return}catch(_){}}
   wakeVideo()}
 function wakeOff(){wakeWant=false;wakeSay('');if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}if(wakeVid){try{wakeVid.pause()}catch(_){}}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeWant&&!wakeLock)wakeOn()});
 function keyOk(k){if(!k||typeof k!=='object')return null;const o={pg:Math.max(1,num(k.pg)),x:Math.max(0,num(k.x)),y:Math.max(0,num(k.y)),w:num(k.w),h:num(k.h),min:!!k.min};return o.w>0&&o.h>0?o:null}
-function pvMsg(t){const e=$('#pvVS');e.textContent=t||'';e.hidden=!t}
+let pvMsgT=0;function pvMsg(t){const e=$('#pvVS');e.textContent=t||'';e.hidden=!t;clearTimeout(pvMsgT);if(t)pvMsgT=setTimeout(()=>{e.hidden=true},6000)}
 function keyUI(){const m=marks(),k=m&&keyOk(m.key),box=$('#pvKey'),body=$('#pvBody');box.hidden=!k;if(!k){body.style.paddingBottom='';return}
   box.classList.toggle('min',k.min);$('#pvKeyMin').textContent=k.min?'Show':'Hide';
   const src=document.querySelector(`#pvBody .pgw[data-pg="${k.pg}"] canvas`);const cv=$('#pvKeyC');
@@ -656,16 +665,25 @@ function keyUI(){const m=marks(),k=m&&keyOk(m.key),box=$('#pvKey'),body=$('#pvBo
 $('#pvKeyMin').onclick=()=>{const m=marks();if(!m||!m.key)return;m.key={...m.key,min:!m.key.min};commit()};
 $('#pvKeyDel').onclick=()=>{const m=marks();if(!m||!m.key)return;snap();m.key=null;commit()};
 const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
+let pvTab=(()=>{try{return localStorage.getItem('hn-pvtab')==='mk'?'mk':'mu'}catch(_){return 'mu'}})();
 function toolsUI(){
-  const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser'],['key','Chart key']];const m=marks();
-  $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
-   MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&m&&m.row?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('')+
-   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?`<button type="button" data-tool="dir" aria-label="Reading direction">${m.dir==='written'?'Written ↓':'Chart ↑'}</button><button type="button" data-tool="knit" aria-label="Flat or in the round, and which way this row goes">${m.knit==='round'?'Round ←':m.trav==='ltr'?'Flat, this row →':'Flat, this row ←'}</button><button type="button" data-tool="stt" aria-pressed="${!!m.stt}">Stitch taps</button>${m.stt?`<span class="cnt">Stitches across <button type="button" data-tool="ns-" aria-label="Fewer stitches">−</button><b>${nsOf(m)}</b><button type="button" data-tool="ns+" aria-label="More stitches">+</button></span><span class="cnt">Rows ${nrOf(m)?`<button type="button" data-tool="nr-" aria-label="Fewer rows">−</button><b>${nrOf(m)}</b><button type="button" data-tool="nr+" aria-label="More rows">+</button>`:'<i>drag the stitch bar ends to the chart top and bottom</i>'}</span>`:''}`:''}${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
+  const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Erase'],['key','Key']];const m=marks(),on=!!(m&&m.row);
+  const dots=MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&on?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('');
+  const undo=`<button type="button" class="ic" data-tool="undo" aria-label="Undo" ${pvUndo.length?'':'disabled'}>↶</button>`;
+  const tabs=`<button type="button" class="tab" role="tab" data-tab="mu" aria-selected="${pvTab==='mu'}">Markup</button><button type="button" class="tab" role="tab" data-tab="mk" aria-selected="${pvTab==='mk'}">Markers</button><span class="sep"></span>`;
+  let body;
+  if(pvTab==='mu')body=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+dots+undo;
+  else body=`<button type="button" data-tool="row" aria-pressed="${on}">${on?'Turn off':'Turn on'}</button>`+(on?`<button type="button" data-tool="dir" aria-label="Reading direction">${m.dir==='written'?'Written ↓':'Chart ↑'}</button><button type="button" data-tool="knit" aria-label="Flat or in the round, and which way this row goes">${m.knit==='round'?'Round ←':m.trav==='ltr'?'Flat →':'Flat ←'}</button><button type="button" data-tool="stt" aria-pressed="${!!m.stt}">Stitch taps</button>`+
+    (m.stt?`<span class="cnt">Sts <button type="button" data-tool="ns-" aria-label="Fewer stitches across">−</button><b>${nsOf(m)}</b><button type="button" data-tool="ns+" aria-label="More stitches across">+</button></span><span class="cnt">Rows ${nrOf(m)?`<button type="button" data-tool="nr-" aria-label="Fewer rows">−</button><b>${nrOf(m)}</b><button type="button" data-tool="nr+" aria-label="More rows">+</button>`:'<i>set bar ends</i>'}</span>`:'')+
+    `<button type="button" class="ic" data-tool="up" aria-label="Move row marker up">▲</button><button type="button" class="ic" data-tool="down" aria-label="Move row marker down">▼</button><button type="button" class="ic" data-tool="left" aria-label="Move stitch marker left">◀</button><button type="button" class="ic" data-tool="right" aria-label="Move stitch marker right">▶</button>`+dots:'')+undo;
+  $('#pvTools').innerHTML=tabs+body;
   $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','key'].includes(pvTool));keyUI();
 }
 $('#pvTools').addEventListener('click',e=>{
   const c=e.target.closest('[data-col]');if(c&&pvSel){const m=marks();if(m&&m.row){const k=pvSel==='row'?'row':'col',o=k==='row'?m.row:colOk(m.col||{x:500-CW/2}),cur=bc(m[k]&&m[k].c);snap();m[k]={...o,c:cur===c.dataset.col?null:bc(c.dataset.col)};commit()}return}
+  if(c&&pvTab==='mk'){pvMsg('Tap a marker bar first, then a color to fill it.');return}
   if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
+  const tb=e.target.closest('[data-tab]');if(tb){pvTab=tb.dataset.tab==='mk'?'mk':'mu';try{localStorage.setItem('hn-pvtab',pvTab)}catch(_){}if(pvTab==='mk')pvTool='scroll';toolsUI();return}
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
   if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);pvMsg('');commit()}return}
   if(t==='knit'){snap();if(m.knit==='round'){m.knit='flat';m.trav='rtl'}else if(m.trav!=='ltr'){m.trav='ltr'}else{m.knit='round';m.trav='rtl'}commit();pvMsg(m.knit==='round'?'In the round: every row goes right to left.':'Flat: rows go back and forth. This row goes '+(m.trav==='ltr'?'left to right.':'right to left.'));return}
