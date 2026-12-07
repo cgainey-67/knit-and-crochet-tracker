@@ -118,6 +118,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pvCtr>.ca{flex:0 0 auto;min-height:44px;padding:0 12px;font-size:15px}
 #pvCtrEd{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
 #pvCtrEd[hidden]{display:none}
+#pvCtrEd .ccs{display:flex;gap:8px;flex-wrap:wrap}#pvCtrEd .ccs button{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:99px;border:2px solid var(--line)}#pvCtrEd .ccs button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .pvh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line)}
 .pvh>button{min-height:36px;min-width:40px;padding:0 10px;font-size:15px}
 #pv button{-webkit-tap-highlight-color:transparent}
@@ -232,15 +233,13 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <label>Skeins<input id="f-skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>
   <div id="moreY" style="display:contents"></div>
   <button type="button" id="addY" class="full" style="justify-self:start">+ Add another yarn</button>
-  <label>Current row<input id="f-rows" type="number" min="0" inputmode="numeric"></label>
-  <label>Total rows (optional)<input id="f-rowsTotal" type="number" min="0" inputmode="numeric"></label>
   <label class="full">Ravelry link<input id="f-ravelryUrl" type="url" placeholder="https://www.ravelry.com/projects/…"></label>
   <label class="full" id="f-photoL">Add photos<input id="f-photo" type="file" accept="image/*" multiple></label>
   <label class="full">Notes<textarea id="f-notes" maxlength="5000"></textarea></label>
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div id="pvCtrC" class="ccs" role="group" aria-label="Counter color"></div><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
 {
@@ -251,7 +250,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const fmtDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#8a7562';
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:0};
-const pct=p=>num(p.rowsTotal)>0?Math.min(100,Math.round(num(p.rows)/num(p.rowsTotal)*100)):Math.min(100,Math.round(num(p.progress)));
+const pct=p=>!p.pset&&num(p.rowsTotal)>0?Math.min(100,Math.round(num(p.rows)/num(p.rowsTotal)*100)):Math.min(100,Math.round(num(p.progress)));
 const CRAFT={knit:'Knitting',crochet:'Crochet'};
 const craft=p=>p.craft==='crochet'?'crochet':'knit';
 const STATUS={planned:'Planned',active:'In progress',paused:'On hold',done:'Finished'};
@@ -317,11 +316,9 @@ function renderDetail(){
   const pat=p.pattern?(url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(p.pattern)}</a>`:esc(p.pattern)):(url?`<a href="${esc(url)}" target="_blank" rel="noopener">Pattern link</a>`:'');
   $('#dtop').innerHTML=`<div class="dh"><div><h2>${esc(p.name)}</h2><p class="sub"><span class="pill ${esc(p.status)}">${esc(STATUS[p.status]||'Planned')}</span> ${CRAFT[craft(p)]}${pat?', ':''}${pat}</p></div><div class="acts">${/^https:\/\/(www\.)?ravelry\.com\//i.test(p.ravelryUrl||'')?`<a class="rlink" href="${esc(p.ravelryUrl)}" target="_blank" rel="noopener">Open on Ravelry</a>`:''}<button data-act="edit">Edit</button><button data-act="del">Delete</button></div></div>`;
   const tot=num(p.rowsTotal),P=pct(p),keep=xcKeep();
-  $('#ctr').innerHTML=`<span class="lbl">Current row</span><span class="big" id="cnt">${num(p.rows)}</span><span class="lbl">${tot?'of '+tot+' rows':'no total set'}</span>
-   <div class="pm"><button data-act="minus" aria-label="Row back">−</button><button class="plus" data-act="plus" aria-label="Add a row">+</button></div>
-   <div><div class="meter"><i style="width:${P}%"></i></div><span class="lbl">${P}% complete</span></div>
-   ${tot?'':`<label class="lbl">Set progress by hand<input type="range" id="prog" min="0" max="100" step="5" value="${P}"></label>`}
-   <button data-act="reset" style="min-height:36px;font-size:14px">Reset counter</button>${xcHtml(p)}`;
+  $('#ctr').innerHTML=`<span class="lbl">Progress</span><span class="big" id="cnt">${P}%</span>
+   <div><div class="meter"><i style="width:${P}%"></i></div></div>
+   <label class="lbl">Set your progress<input type="range" id="prog" min="0" max="100" step="5" value="${P}"></label>${xcHtml(p)}`;
   xcRestore(keep);
   const dd=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   const yarn=[p.yarnBrand,p.colorway].filter(Boolean).join(', ');
@@ -442,8 +439,8 @@ function bump(d){
   if(d>0&&p.status==='planned'){p.status='active';if(!p.start)p.start=today()}
   save(p,700);render();
 }
-const F=['ravelryUrl','name','craft','pattern','patternUrl','status','color','start','finish','yarnBrand','colorway','weight','needle','yards','skeins','rows','rowsTotal','notes'];
-const NUMS=['yards','skeins','rows','rowsTotal'];
+const F=['ravelryUrl','name','craft','pattern','patternUrl','status','color','start','finish','yarnBrand','colorway','weight','needle','yards','skeins','notes'];
+const NUMS=['yards','skeins'];
 let yN=0;
 function yRow(y){
   const n=++yN,r=document.createElement('div');r.className='yrow';
@@ -538,7 +535,7 @@ $('#det').addEventListener('click',e=>{
   else if(a==='reset'){const old=num(p.rows);p.rows=0;save(p);render();toast('Counter reset',()=>{p.rows=old;save(p);render()})}
   else if(a==='edit')openForm(p);else if(a==='del')remove(p);else if(a==='photo')$('#photoIn').click();else if(a==='pdf')$('#pdfIn').click();
 });
-$('#det').addEventListener('input',e=>{if(e.target.id!=='prog')return;const p=cur();p.progress=num(e.target.value);save(p,700);renderFigs();renderList();$('#ctr .meter i').style.width=pct(p)+'%';$('#ctr .meter+.lbl').textContent=pct(p)+'% complete';drawSwatch()});
+$('#det').addEventListener('input',e=>{if(e.target.id!=='prog')return;const p=cur();p.progress=num(e.target.value);p.pset=true;save(p,700);renderFigs();renderList();$('#ctr .meter i').style.width=pct(p)+'%';$('#cnt').textContent=pct(p)+'%';drawSwatch()});
 const canPhoto=()=>!!assets||(mode==='db'&&!!DB&&!!UID)||mode==='local';
 const isLocalPhoto=id=>String(id).startsWith('db-');
 const photoRef=id=>DB.doc('data/users/'+UID+'/_photos/items/'+id);
@@ -885,20 +882,22 @@ function openNote(k){pvNoteK=k;const m=marks();$('#pvNoteT').value=k>=0?String(m
 $('#pvNote').addEventListener('submit',e=>{e.preventDefault();const t=$('#pvNoteT').value.trim().slice(0,300),m=marks();$('#pvNote').hidden=true;if(!m)return;
   if(pvNoteK>=0){if(!m.items[pvNoteK])return;snap();if(t)m.items[pvNoteK].text=t;else m.items.splice(pvNoteK,1)}
   else if(t&&pvNoteAt){snap();m.items.push({t:'note',...pvNoteAt,text:t})}commit()});
-function ctrOk(v){if(typeof v==='string')try{v=JSON.parse(v)}catch(_){v=[]}return(Array.isArray(v)?v:[]).slice(0,12).filter(c=>c&&typeof c==='object').map(c=>({n:String(c.n||'Counter').slice(0,30),v:Math.max(0,Math.min(99999,Math.round(num(c.v))))}))}
+function ctrOk(v){if(typeof v==='string')try{v=JSON.parse(v)}catch(_){v=[]}return(Array.isArray(v)?v:[]).slice(0,12).filter(c=>c&&typeof c==='object').map(c=>({n:String(c.n||'Counter').slice(0,30),v:Math.max(0,Math.min(99999,Math.round(num(c.v)))),c:bc(c.c)}))}
+let pvCtrCol=null;function ctrColUI(){$('#pvCtrC').innerHTML=[null,...MCOL].map(c=>`<button type="button" data-cc="${c||''}" aria-pressed="${c===pvCtrCol}" aria-label="${c?'Color':'No color'}" style="background:${c||'var(--card)'}">${c?'':'✕'}</button>`).join('')}
+$('#pvCtrC').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;pvCtrCol=b.dataset.cc||null;ctrColUI()});
 let pvCtrK=-1;
 function ctrUI(){const el=$('#pvCtr'),m=marks();if(!m){el.hidden=true;$('#pvKey').style.bottom='';return}
   let mn=false;try{mn=localStorage.getItem('hn-ctrmin')==='1'}catch(_){}const C=m.ctr||[];el.hidden=false;
   el.innerHTML=mn?`<button type="button" class="ca" data-a="min" aria-expanded="false">Counters${C.length?' ('+C.length+')':''} ▴</button>`:
-    C.map((c,i)=>`<div class="ctr"><button type="button" class="cn" data-a="edit" data-i="${i}" aria-label="Edit ${esc(c.n)}">${esc(c.n)}</button><button type="button" class="pm" data-a="dec" data-i="${i}" aria-label="${esc(c.n)} minus 1">−</button><span class="cv" aria-live="polite">${c.v}</span><button type="button" class="pm" data-a="inc" data-i="${i}" aria-label="${esc(c.n)} plus 1">+</button></div>`).join('')+
+    C.map((c,i)=>`<div class="ctr"${c.c?` style="background:${c.c}40;border-color:${c.c}"`:''}><button type="button" class="cn" data-a="edit" data-i="${i}" aria-label="Edit ${esc(c.n)}">${esc(c.n)}</button><button type="button" class="pm" data-a="dec" data-i="${i}" aria-label="${esc(c.n)} minus 1">−</button><span class="cv" aria-live="polite">${c.v}</span><button type="button" class="pm" data-a="inc" data-i="${i}" aria-label="${esc(c.n)} plus 1">+</button></div>`).join('')+
     (C.length<12?'<button type="button" class="ca" data-a="add">+ Counter</button>':'')+'<button type="button" class="ca" data-a="min" aria-label="Hide counters" aria-expanded="true">▾</button>';
   $('#pvKey').style.bottom=(el.offsetHeight+12)+'px'}
 $('#pvCtr').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const m=marks();if(!m)return;const a=b.dataset.a,i=+b.dataset.i;m.ctr=m.ctr||[];
   if(a==='min'){try{localStorage.setItem('hn-ctrmin',localStorage.getItem('hn-ctrmin')==='1'?'0':'1')}catch(_){}ctrUI();return}
   if(a==='inc'||a==='dec'){const c=m.ctr[i];if(!c)return;snap();c.v=Math.max(0,Math.min(99999,c.v+(a==='inc'?1:-1)));commit();return}
-  if(a==='add'||a==='edit'){pvCtrK=a==='add'?-1:i;$('#pvCtrN').value=a==='add'?'Counter '+(m.ctr.length+1):(m.ctr[i]||{}).n||'';$('#pvCtrR').hidden=$('#pvCtrD').hidden=a==='add';$('#pvCtrEd').hidden=false;$('#pvCtrN').focus();$('#pvCtrN').select()}});
+  if(a==='add'||a==='edit'){pvCtrK=a==='add'?-1:i;$('#pvCtrN').value=a==='add'?'Counter '+(m.ctr.length+1):(m.ctr[i]||{}).n||'';$('#pvCtrR').hidden=$('#pvCtrD').hidden=a==='add';pvCtrCol=a==='add'?null:(m.ctr[i]||{}).c||null;ctrColUI();$('#pvCtrEd').hidden=false;$('#pvCtrN').focus();$('#pvCtrN').select()}});
 $('#pvCtrEd').addEventListener('submit',e=>{e.preventDefault();const m=marks();$('#pvCtrEd').hidden=true;if(!m)return;const n=$('#pvCtrN').value.trim().slice(0,30)||'Counter';m.ctr=m.ctr||[];snap();
-  if(pvCtrK>=0&&m.ctr[pvCtrK])m.ctr[pvCtrK].n=n;else if(m.ctr.length<12)m.ctr.push({n,v:0});commit()});
+  if(pvCtrK>=0&&m.ctr[pvCtrK]){m.ctr[pvCtrK].n=n;m.ctr[pvCtrK].c=bc(pvCtrCol)}else if(m.ctr.length<12)m.ctr.push({n,v:0,c:bc(pvCtrCol)});commit()});
 $('#pvCtrX').onclick=()=>{$('#pvCtrEd').hidden=true};
 $('#pvCtrR').onclick=()=>{const m=marks();$('#pvCtrEd').hidden=true;const c=m&&m.ctr&&m.ctr[pvCtrK];if(c){snap();c.v=0;commit()}};
 $('#pvCtrD').onclick=()=>{const m=marks();$('#pvCtrEd').hidden=true;if(m&&m.ctr&&m.ctr[pvCtrK]){snap();m.ctr.splice(pvCtrK,1);commit()}};
