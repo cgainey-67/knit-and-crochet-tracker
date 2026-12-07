@@ -588,7 +588,7 @@ async function drawPdf(){
 }
 async function openPdf(id,name){
   wakeOn();
-  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;voiceStop();pvMsg('');$('#pvNote').hidden=true;toolsUI();
+  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;pvMsg('');$('#pvNote').hidden=true;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
   try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
     if(isPdf){const L=await loadPdfLib();pdfDoc=await L.getDocument({data:buf}).promise}
@@ -596,7 +596,7 @@ async function openPdf(id,name){
     const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();await drawPdf()}
   catch(err){$('#pvBody').innerHTML='<p class="lbl">This pattern could not be opened here. Check your connection and try again.</p>'}
 }
-$('#pvX').onclick=()=>{pvJob++;voiceStop();$('#pv').close()};
+$('#pvX').onclick=()=>{pvJob++;$('#pv').close()};
 $('#pv').addEventListener('close',()=>{wakeOff();pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
 // ---- markup ----
 const rmMode=(rm,cy)=>{const r=rm.getBoundingClientRect(),z=Math.min(10,r.height/4);return cy<r.top+z?'rt':cy>r.bottom-z?'rb':'mv'};
@@ -615,15 +615,15 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key)}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:x.dir==='written'?'written':'chart'}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   return m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};
 }
 function saveMarks(){
   clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
   const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
-  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key)}))}catch(e){toast('Could not save your pattern markup.')}
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart'}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
@@ -651,27 +651,12 @@ function keyUI(){const m=marks(),k=m&&keyOk(m.key),box=$('#pvKey'),body=$('#pvBo
   body.style.paddingBottom=(box.offsetHeight+24)+'px'}
 $('#pvKeyMin').onclick=()=>{const m=marks();if(!m||!m.key)return;m.key={...m.key,min:!m.key.min};commit()};
 $('#pvKeyDel').onclick=()=>{const m=marks();if(!m||!m.key)return;snap();m.key=null;commit()};
-let DICT=null,pvSR=null;try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{DICT=d}).catch(()=>{})}catch(_){}
-function voiceStop(){try{if(pvSR){pvSR.onend=null;pvSR.abort()}}catch(_){}pvSR=null;try{if(DICT&&DICT.active())DICT.stop()}catch(_){}}
-function voiceTest(){voiceStop();
-  if(DICT){let un1=null,un2=null;pvMsg('Voice test (Claude dictation): starting…');
-    un1=DICT.onFinal(({text})=>{pvMsg('It works (Claude dictation). I heard: "'+String(text).trim()+'"');DICT.stop();un1&&un1();un2&&un2()});
-    un2=DICT.onState(({state,reason})=>{if(state==='listening')pvMsg('Voice test (Claude dictation): listening. Say "next row".');if(state==='idle'&&reason&&reason!=='stopped'){pvMsg('Voice test (Claude dictation) ended: '+reason);un1&&un1();un2&&un2()}});
-    DICT.start().catch(e=>pvMsg('Voice test (Claude dictation) did not start: '+(e&&e.code||'error')));return}
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){pvMsg('Voice test: speech recognition is not available in this app or browser.');return}
-  pvMsg('Voice test (phone speech): starting… If asked, allow the microphone.');
-  try{const r=pvSR=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;
-    r.onstart=()=>pvMsg('Voice test (phone speech): listening. Say "next row".');
-    r.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';pvMsg('It works (phone speech). I heard: "'+t+'"')};
-    r.onerror=e=>pvMsg('Voice test (phone speech) failed: '+(e.error||'error')+(e.error==='not-allowed'||e.error==='service-not-allowed'?'. The microphone is blocked here.':''));
-    r.onend=()=>{if(pvSR===r)pvSR=null};r.start()}
-  catch(err){pvMsg('Voice test (phone speech) could not start: '+(err&&err.message||'error'))}}const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
+const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
 function toolsUI(){
   const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser'],['key','Chart key']];const m=marks();
   $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
    MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&m&&m.row?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('')+
-   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button><button type="button" data-tool="voice">Test voice</button>`;
+   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?`<button type="button" data-tool="dir" aria-label="Reading direction">${m.dir==='written'?'Written ↓':'Chart ↑'}</button>`:''}${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
   $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','key'].includes(pvTool));keyUI();
 }
 $('#pvTools').addEventListener('click',e=>{
@@ -679,13 +664,13 @@ $('#pvTools').addEventListener('click',e=>{
   if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
   if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);commit()}return}
+  if(t==='dir'){snap();m.dir=m.dir==='written'?'chart':'written';commit();pvMsg(m.dir==='written'?'Written pattern: tapping the lower half of the page moves the marker down to the next row.':'Chart: tapping the lower half of the page moves the marker up to the next row, since charts are read from the bottom.');return}
   if(t==='up'||t==='down'){rowStep(t==='up'?-1:1);return}
   if(t==='left'||t==='right'){if(!m.row)return;const c=colOk(m.col||{x:500-CW/2}),x=Math.round(Math.max(0,Math.min(1000-c.w,c.x+(t==='left'?-c.w:c.w))));if(x===c.x)return;snap();m.col={x,w:c.w,c:bc(m.col&&m.col.c)};commit();return}
   if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h,c:bc(m.row.c)};commit();return}
-  if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null}else{m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
+  if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null;pvMsg('')}else{pvMsg('Tap the lower half of the page for the next row, or the upper half to go back.');m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
     const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w){pvUndo.pop();return}const r=w.getBoundingClientRect();m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))}}
     commit();return}
-  if(t==='voice'){voiceTest();return}
   pvTool=pvTool==='key'&&t==='key'?'scroll':t;toolsUI();if(pvTool==='key')pvMsg('Drag a box around the chart key. It will stay pinned at the bottom while you scroll.');
 });
 const SVGN='http://www.w3.org/2000/svg';
@@ -710,6 +695,12 @@ function hit(m,i,x,y){let best=-1,bd=18;
     if(it.t==='hl'){const dx=Math.max(num(it.x)-x,0,x-num(it.x)-num(it.w)),dy=Math.max(num(it.y)-y,0,y-num(it.y)-num(it.h));d=Math.hypot(dx,dy)}
     else if(it.t==='pen')for(const q of pairs(it.pts||[]))d=Math.min(d,Math.hypot(q[0]-x,q[1]-y));
     if(d<bd){bd=d;best=k}});return best}
+let pvTap=null;
+$('#pvBody').addEventListener('pointerdown',e=>{pvTap=null;const m=marks();if(pvTool!=='scroll'||!m||!m.row||pvSel||e.button>0)return;if(e.target.closest('.rm,.cm,.nt,button,#pvKey'))return;pvTap={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}},true);
+$('#pvBody').addEventListener('pointermove',e=>{if(pvTap&&e.pointerId===pvTap.id&&Math.hypot(e.clientX-pvTap.x,e.clientY-pvTap.y)>10)pvTap=null},true);
+$('#pvBody').addEventListener('pointercancel',()=>{pvTap=null},true);
+$('#pvBody').addEventListener('pointerup',e=>{const t=pvTap;pvTap=null;if(!t||e.pointerId!==t.id||Date.now()-t.t>600||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)return;const m=marks();if(!m||!m.row||pvTool!=='scroll')return;
+  const r=$('#pvBody').getBoundingClientRect(),kb=$('#pvKey'),bot=kb.hidden?r.bottom:Math.min(r.bottom,kb.getBoundingClientRect().top),next=e.clientY>(r.top+bot)/2;rowStep((m.dir==='written'?1:-1)*(next?1:-1))},true);
 $('#pvBody').addEventListener('pointerdown',e=>{
   const rb=e.target.closest('[data-rm]');if(rb)return;
   const rm=e.target.closest('.rm');const w=e.target.closest('.pgw');const m=marks();if(!w||!m)return;
