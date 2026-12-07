@@ -7,10 +7,10 @@
 /* VOICE everyday hobby tool, warm and tidy
    IDEA a knitter's project bag: each project's yarn colour worked into a knit or crochet swatch that grows row by row
    PICTURE the selected project's swatch, V stitches filling upward to the current row, beside a big row counter
-   COLOUR white ground, raspberry wool band #a3204a, blush panels #fbe4ea, teal accent #0e7470
+   COLOUR oatmeal ground #f6f2ec, charcoal-brown band #5b5047, linen panels #ece5da, taupe accent #7a6553
    TYPE Fraunces display + Nunito Sans text
    LAYOUT laptop: raspberry band with title, figures and filters, then list (1/3) beside detail (2/3); phone: band, detail, list */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1215);--ink:light-dark(#2a1219,#f6e9ed);--mute:light-dark(#6e5560,#c3a9b3);--berry:light-dark(#a3204a,#7d1838);--blush:light-dark(#fbe4ea,#2b1b21);--line:light-dark(#ecc9d3,#4d3039);--teal:light-dark(#0e7470,#4cc3bc);--card:light-dark(#ffffff,#22171b)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ec,#1c1814);--ink:light-dark(#3b322b,#efe7dc);--mute:light-dark(#7a6d62,#b8ab9c);--berry:light-dark(#5b5047,#3a322b);--blush:light-dark(#ece5da,#28221d);--line:light-dark(#dcd1c2,#463c33);--teal:light-dark(#7a6553,#8f7863);--card:light-dark(#fffdf9,#231e19)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -23,11 +23,11 @@ h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
 .figs{display:flex;flex-wrap:wrap;gap:12px 32px}
 .figs div{display:grid}.figs b{font:700 30px/1 Fraunces,Georgia,serif}.figs span{font-size:14px;opacity:.88}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
-.bar input{flex:1 1 200px;max-width:320px;background:#fff;color:#2a1219;border-color:transparent}
-#craftF{width:auto;background:#fff;color:#2a1219;border-color:transparent}
+.bar input{flex:1 1 200px;max-width:320px;background:#fff;color:#3b322b;border-color:transparent}
+#craftF{width:auto;background:#fff;color:#3b322b;border-color:transparent}
 .chip{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:99px;padding:0 16px}
-.chip[aria-pressed=true]{background:#fff;color:#a3204a;border-color:#fff}
-.new{margin-left:auto;background:#fff;color:#a3204a;font-weight:800}
+.chip[aria-pressed=true]{background:#fff;color:#5b5047;border-color:#fff}
+.new{margin-left:auto;background:#fff;color:#5b5047;font-weight:800}
 button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
 button:hover{border-color:var(--teal)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -62,7 +62,7 @@ h2{font-size:clamp(28px,3.4vw,38px)}
 .fig>#heroAdd{position:absolute;inset:auto 10px 10px auto;width:auto;height:auto;min-height:40px;padding:0 14px;border-radius:99px;background:var(--bg);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;z-index:2}
 .ctr{background:var(--card);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:center;text-align:center}
 .ctr .big{font-size:clamp(64px,9vw,92px);font-variant-numeric:tabular-nums}
-.xc{border-top:1px solid var(--line,#e6dcd6);padding-top:12px;display:grid;gap:8px;text-align:left}
+.xc{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px;text-align:left}
 .xc .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
 .xc .row b{display:block;font-size:15px;overflow-wrap:anywhere}
 .xc .row .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
@@ -85,7 +85,7 @@ h3{font-size:18px;margin:0 0 8px}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .add{border-style:dashed;display:grid;place-items:center;aspect-ratio:1;color:var(--mute);border-radius:10px;cursor:pointer;border:1.5px dashed var(--line);font-size:15px;text-align:center;padding:8px}
 dialog{border:0;border-radius:16px;padding:0;width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(30,10,16,.55)}
+dialog::backdrop{background:rgba(28,22,17,.55)}
 dialog form{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .cb{position:relative;display:block}
@@ -103,7 +103,7 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 #pv[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .pvh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1.5px solid var(--line)}
 .pvh strong{flex:1 1 160px;overflow-wrap:anywhere}
-#pvBody{overflow:auto;background:light-dark(#d9d2d5,#100a0c);padding:12px;display:grid;gap:12px;justify-items:center;align-content:start}
+#pvBody{overflow:auto;background:light-dark(#ddd5ca,#14110e);padding:12px;display:grid;gap:12px;justify-items:center;align-content:start}
 #pvBody canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);max-width:none;display:block}
 .pvt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 .pvt button{min-height:40px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
@@ -114,10 +114,10 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .pgw svg.mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pvBody.draw svg.mk{pointer-events:auto;touch-action:none;cursor:crosshair}
 .nt{position:absolute;max-width:45%;background:#fff3a6;color:#2a1a1f;border:1px solid #d9c25b;border-radius:6px;padding:4px 8px;font-size:14px;line-height:1.3;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;transform:translateY(-50%)}
-.rm{position:absolute;left:-6px;right:-6px;background:rgba(14,116,112,.18);border-top:3px solid #0e7470;border-bottom:3px solid #0e7470;touch-action:none;cursor:ns-resize;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding-right:6px}
+.rm{position:absolute;left:-6px;right:-6px;background:rgba(122,101,83,.16);border-top:3px solid #7a6553;border-bottom:3px solid #7a6553;touch-action:none;cursor:ns-resize;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding-right:6px}
 .rm::before{content:'';position:absolute;left:0;right:0;top:-20px;bottom:-20px}
-.rm::after{content:'';position:absolute;left:50%;bottom:-8px;width:40px;height:8px;margin-left:-20px;border-radius:99px;background:#0e7470;pointer-events:none}
-.rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#0e7470;color:#fff;border-color:#0e7470}
+.rm::after{content:'';position:absolute;left:50%;bottom:-8px;width:40px;height:8px;margin-left:-20px;border-radius:99px;background:#7a6553;pointer-events:none}
+.rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#7a6553;color:#fff;border-color:#7a6553}
 #pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
 #pvNote[hidden]{display:none}
 .pats{display:grid;gap:8px}
@@ -182,7 +182,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <label>Pattern<input id="f-pattern" maxlength="160"></label>
   <label>Pattern link<input id="f-patternUrl" type="url" placeholder="https://"></label>
   <label>Status<select id="f-status"><option value="planned">Planned</option><option value="active">In progress</option><option value="paused">On hold</option><option value="done">Finished</option></select></label>
-  <label>Yarn colour<input id="f-color" type="color" value="#a3204a"></label>
+  <label>Yarn colour<input id="f-color" type="color" value="#8a7562"></label>
   <label>Start date<input id="f-start" type="date"></label>
   <label>Finish date<input id="f-finish" type="date"></label>
   <label>Yarn brand<input id="f-yarnBrand" maxlength="120"></label>
@@ -208,7 +208,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
-const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#a3204a';
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#8a7562';
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:0};
 const pct=p=>num(p.rowsTotal)>0?Math.min(100,Math.round(num(p.rows)/num(p.rowsTotal)*100)):Math.min(100,Math.round(num(p.progress)));
 const CRAFT={knit:'Knitting',crochet:'Crochet'};
@@ -217,10 +217,10 @@ const STATUS={planned:'Planned',active:'In progress',paused:'On hold',done:'Fini
 const ORDER={active:0,paused:1,planned:2,done:3};
 const KEY='knit-projects-v1';
 const EX=[
- {id:'ex1',sample:true,craft:'knit',name:'Harbor raglan sweater',pattern:'Top-down raglan, size M',status:'active',start:'2026-10-12',finish:'',yarnBrand:'Brooklyn Tweed Shelter',colorway:'Long Johns',weight:'Worsted',yards:1100,skeins:8,needle:'4.5 mm (US 7)',rows:86,rowsTotal:140,color:'#b8324f',notes:'Body knit to the underarm. Try it on before starting the hem ribbing.',photos:[],updated:3},
- {id:'ex2',sample:true,craft:'knit',name:'Cabled hat',pattern:'Classic cable beanie',status:'planned',start:'',finish:'',yarnBrand:'Cascade 220',colorway:'Pacific',weight:'Worsted',yards:200,skeins:1,needle:'4 mm (US 6) and 4.5 mm (US 7)',rows:0,rowsTotal:96,color:'#0e7470',notes:'Cast on after the sweater.',photos:[],updated:2},
- {id:'ex3',sample:true,craft:'knit',name:'Sunday shawl',pattern:'Garter crescent shawl',status:'done',start:'2026-06-02',finish:'2026-08-20',yarnBrand:'Malabrigo Sock',colorway:'Ochre',weight:'Fingering',yards:440,skeins:1,needle:'4 mm (US 6)',rows:210,rowsTotal:210,color:'#d79a2b',notes:'Blocked to 64 inches wide.',photos:[],updated:1},
- {id:'ex4',sample:true,craft:'crochet',name:'Granny square blanket',pattern:'Classic granny squares, 35 squares',status:'active',start:'2026-11-03',finish:'',yarnBrand:'Lion Brand Basic Stitch',colorway:'Mulberry',weight:'Worsted',yards:1800,skeins:8,needle:'5 mm (H-8)',rows:14,rowsTotal:35,color:'#7a4fa0',notes:'Counter tracks finished squares. Join as you go.',photos:[],updated:2.5}
+ {id:'ex1',sample:true,craft:'knit',name:'Harbor raglan sweater',pattern:'Top-down raglan, size M',status:'active',start:'2026-10-12',finish:'',yarnBrand:'Brooklyn Tweed Shelter',colorway:'Long Johns',weight:'Worsted',yards:1100,skeins:8,needle:'4.5 mm (US 7)',rows:86,rowsTotal:140,color:'#8a7562',notes:'Body knit to the underarm. Try it on before starting the hem ribbing.',photos:[],updated:3},
+ {id:'ex2',sample:true,craft:'knit',name:'Cabled hat',pattern:'Classic cable beanie',status:'planned',start:'',finish:'',yarnBrand:'Cascade 220',colorway:'Pacific',weight:'Worsted',yards:200,skeins:1,needle:'4 mm (US 6) and 4.5 mm (US 7)',rows:0,rowsTotal:96,color:'#5b5047',notes:'Cast on after the sweater.',photos:[],updated:2},
+ {id:'ex3',sample:true,craft:'knit',name:'Sunday shawl',pattern:'Garter crescent shawl',status:'done',start:'2026-06-02',finish:'2026-08-20',yarnBrand:'Malabrigo Sock',colorway:'Ochre',weight:'Fingering',yards:440,skeins:1,needle:'4 mm (US 6)',rows:210,rowsTotal:210,color:'#c2a27c',notes:'Blocked to 64 inches wide.',photos:[],updated:1},
+ {id:'ex4',sample:true,craft:'crochet',name:'Granny square blanket',pattern:'Classic granny squares, 35 squares',status:'active',start:'2026-11-03',finish:'',yarnBrand:'Lion Brand Basic Stitch',colorway:'Mulberry',weight:'Worsted',yards:1800,skeins:8,needle:'5 mm (H-8)',rows:14,rowsTotal:35,color:'#a08c74',notes:'Counter tracks finished squares. Join as you go.',photos:[],updated:2.5}
 ];
 let DB=null,UID=null,photoCache={},photoLoading={},rav=null,items=[],mode='loading',sel=null,filter='all',craftF='all',q='',col=null,assets=null,undoFn=null,tTimer=0,lbId=null,editId=null;
 const writing={},queued={},timers={};
@@ -340,7 +340,7 @@ function addRav(rid){
     pattern:[x.pattern||(isP?'':(num(x.count)>1?'':x.name)),x.author?'by '+x.author:''].filter(Boolean).join(' '),patternUrl:rUrl(isP?x.patternUrl:x.url),
     status:isP?(STATUS[x.status]?x.status:'active'):'planned',start:isP?String(x.start||''):'',finish:isP?String(x.finish||''):'',
     yarnBrand:String(x.yarn||''),suggestedYarn:String(x.suggested||''),colorway:'',weight:String(x.weight||''),needle:String(x.needle||''),yards:num(x.yards),skeins:0,rows:0,rowsTotal:0,progress:isP?num(x.progress):0,
-    color:cr==='crochet'?'#7a4fa0':'#a3204a',notes:String(x.notes||''),photos:[],ravImg:rImg(x.img)};
+    color:cr==='crochet'?'#a08c74':'#8a7562',notes:String(x.notes||''),photos:[],ravImg:rImg(x.img)};
   items.push(p);sel=p.id;save(p);render();toast('Added "'+p.name+'"');$('#det').scrollIntoView({behavior:'smooth'});
 }
 $('#rav').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){ravTab=tb.dataset.tab;ravN=24;renderRav();return}if(e.target.id==='ravMore'){ravN+=48;renderRav();return}const b=e.target.closest('[data-rav]');if(b)addRav(b.dataset.rav)});
@@ -402,7 +402,7 @@ const F=['ravelryUrl','name','craft','pattern','patternUrl','status','color','st
 const NUMS=['yards','skeins','rows','rowsTotal'];
 function openForm(p){
   editId=p?p.id:null;$('#dlgT').textContent=p?'Edit project':'New project';
-  const d=p?{...p,craft:craft(p)}:{craft:'knit',status:'active',start:today(),color:'#a3204a',rows:0};
+  const d=p?{...p,craft:craft(p)}:{craft:'knit',status:'active',start:today(),color:'#8a7562',rows:0};
   for(const k of F){const el=$('#f-'+k);el.value=k==='color'?hex(d.color):(d[k]??'')}
   $('#f-photo').value='';$('#f-photoL').hidden=!canPhoto();setNeedle();$('#dlg').showModal();$('#f-name').focus();
 }
