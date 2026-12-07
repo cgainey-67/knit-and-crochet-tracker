@@ -781,17 +781,41 @@ $('#pvBody').addEventListener('touchend',e=>{if(pvDraw&&pvDraw.touch)pvEnd()});$
 const pvPEnd=()=>{if(pvDraw&&pvDraw.touch)return;pvEnd()};$('#pvBody').addEventListener('pointerup',pvPEnd);$('#pvBody').addEventListener('pointercancel',pvPEnd);
 function nsOf(m){const X=rX(m.row),c=colOk(m.col||{x:500-CW/2});return num(m.ns)>0?Math.round(num(m.ns)):Math.max(1,Math.round((X.x1-X.x0)/c.w))}
 function nrOf(m){const c=m.col&&colOk(m.col);if(!c||c.y1==null)return 0;return num(m.nr)>0?Math.round(num(m.nr)):Math.max(1,Math.round((c.y1-c.y0)/rowH(m.row)))}
-function snapNow(m){const X=rX(m.row),c=colOk(m.col||{x:500-CW/2}),n=nsOf(m),cw=(X.x1-X.x0)/n,k=Math.max(0,Math.min(n-1,Math.floor((c.x+c.w/2-X.x0)/cw)));m.col={...c,x:X.x0+k*cw,w:cw,c:bc(m.col&&m.col.c)};
-  const nr=nrOf(m);if(nr){const c2=colOk(m.col),rh=(c2.y1-c2.y0)/nr,RH0=rowH(m.row),j=Math.max(0,Math.min(nr-1,Math.floor((num(m.row.y)+RH0/2-c2.y0)/rh)));m.row={...m.row,y:c2.y0+j*rh,h:rh}}}
+const gridCache=new Map();
+function pageCanvas(pg){return document.querySelector(`#pvBody .pgw[data-pg="${num(pg)}"] canvas`)}
+function lineProfile(cv,vert,a0,a1,b0,b1){a0=Math.max(0,Math.floor(a0));b0=Math.max(0,Math.floor(b0));a1=Math.min(vert?cv.width:cv.height,Math.ceil(a1));b1=Math.min(vert?cv.height:cv.width,Math.ceil(b1));
+  const A=a1-a0,B=b1-b0;if(A<4||B<2)return null;let d;try{d=cv.getContext('2d',{willReadFrequently:true}).getImageData(vert?a0:b0,vert?b0:a0,vert?A:B,vert?B:A).data}catch(_){return null}
+  const P=new Float64Array(A),st=Math.max(1,Math.floor(B/400)),w=vert?A:B;
+  for(let j=0;j<B;j+=st)for(let i=0;i<A;i++){const q=(vert?(j*w+i):(i*w+j))*4;P[i]+=765-d[q]-d[q+1]-d[q+2]}
+  return{P,off:a0}}
+function trackLines(pr,start,end,n){if(!pr||n<1)return null;const P=pr.P,off=pr.off,cw=(end-start)/n;if(cw<3)return null;const r=Math.max(1,Math.round(cw*0.35)),N=P.length,S=new Float64Array(N+1);for(let i=0;i<N;i++)S[i+1]=S[i]+P[i];
+  const Q=new Float64Array(N);for(let i=0;i<N;i++){const lo=Math.max(0,i-r),hi=Math.min(N,i+r+1);Q[i]=P[i]-(S[hi]-S[lo])/(hi-lo)}
+  const srt=[...Q].filter(v=>v>0).sort((a,b)=>a-b);if(srt.length<n)return null;const thr=0.3*srt[Math.floor(srt.length*0.98)];
+  const peak=(lo,hi)=>{let bi=-1,bq=-1e9;for(let i=Math.max(0,Math.round(lo-off));i<=Math.min(N-1,Math.round(hi-off));i++)if(Q[i]>bq){bq=Q[i];bi=i}return{i:bi+off,q:bq}};
+  const out=[];let hits=0,pk=peak(start-cw*0.45,start+cw*0.45),b=pk.q>thr?(hits++,pk.i):start;out.push(b);
+  for(let k=1;k<=n;k++){pk=peak(b+cw*0.7,b+cw*1.3);if(pk.q>thr){b=pk.i;hits++}else b+=cw;out.push(b)}
+  return hits>=0.6*(n+1)?out:null}
+function cellsX(m){const X=rX(m.row),n=nsOf(m),u=[];for(let k=0;k<=n;k++)u.push(X.x0+(X.x1-X.x0)*k/n);
+  const cv=pageCanvas(m.row.pg);if(!cv||!cv.width)return u;const f=cv.width/1000,c=colOk(m.col||{}),h=rowH(m.row);
+  const ya=c.y1!=null?c.y0:num(m.row.y)-3*h,yb=c.y1!=null?c.y1:num(m.row.y)+4*h,key=['x',m.row.pg,cv.width,X.x0,X.x1,n,Math.round(ya),Math.round(yb)].join();
+  if(gridCache.has(key))return gridCache.get(key);const cw=(X.x1-X.x0)/n*f;
+  const L=trackLines(lineProfile(cv,true,X.x0*f-cw,X.x1*f+cw,ya*f,yb*f),X.x0*f,X.x1*f,n);if(!L)return u;const out=L.map(v=>v/f);gridCache.set(key,out);return out}
+function cellsY(m){const c=m.col&&colOk(m.col);if(!c||c.y1==null)return null;const n=nrOf(m),u=[];for(let k=0;k<=n;k++)u.push(c.y0+(c.y1-c.y0)*k/n);
+  const cv=pageCanvas(m.row.pg);if(!cv||!cv.width)return u;const f=cv.width/1000,X=rX(m.row),key=['y',m.row.pg,cv.width,c.y0,c.y1,n,X.x0,X.x1].join();
+  if(gridCache.has(key))return gridCache.get(key);const rh=(c.y1-c.y0)/n*f;
+  const L=trackLines(lineProfile(cv,false,c.y0*f-rh,c.y1*f+rh,X.x0*f,X.x1*f),c.y0*f,c.y1*f,n);if(!L)return u;const out=L.map(v=>v/f);gridCache.set(key,out);return out}
+const cellAt=(B,v)=>{let k=0;while(k<B.length-2&&v>=B[k+1])k++;return k};
+function snapNow(m){const c=colOk(m.col||{x:500-CW/2}),B=cellsX(m),k=cellAt(B,c.x+c.w/2);m.col={...c,x:B[k],w:B[k+1]-B[k],c:bc(m.col&&m.col.c)};
+  const BY=cellsY(m);if(BY){const j=cellAt(BY,num(m.row.y)+rowH(m.row)/2);m.row={...m.row,y:BY[j],h:BY[j+1]-BY[j]}}}
 function stitchStep(d){const m=marks();if(!m||!m.row||!pdfDoc)return;snap();
-  const X=rX(m.row),c=colOk(m.col||{x:500-CW/2}),L=X.x1-X.x0,n=nsOf(m),cw=L/n,nextRow=m.dir==='written'?1:-1,flat=m.knit!=='round';
-  let tr=m.trav==='ltr'?'ltr':'rtl',k=Math.max(0,Math.min(n-1,Math.floor((c.x+c.w/2-X.x0)/cw)));k+=tr==='rtl'?-d:d;
+  const c=colOk(m.col||{x:500-CW/2}),B=cellsX(m),n=B.length-1,nextRow=m.dir==='written'?1:-1,flat=m.knit!=='round';
+  let tr=m.trav==='ltr'?'ltr':'rtl',k=cellAt(B,c.x+c.w/2);k+=tr==='rtl'?-d:d;
   if(k<0||k>n-1){if(d>0){rowStep(nextRow,true);if(flat)tr=tr==='rtl'?'ltr':'rtl';k=tr==='rtl'?n-1:0}else{rowStep(-nextRow,true);if(flat){tr=tr==='rtl'?'ltr':'rtl';k=tr==='rtl'?0:n-1}else k=0}}
-  m.trav=tr;m.col={...c,x:X.x0+k*cw,w:cw,c:bc(m.col&&m.col.c)};commit();
+  m.trav=tr;m.col={...c,x:B[k],w:B[k+1]-B[k],c:bc(m.col&&m.col.c)};commit();
   const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}}
 function rowStep(dir,noSnap){const m=marks();if(!m||!m.row||!pdfDoc)return;if(!noSnap)snap();
-  {const c=m.col&&colOk(m.col);if(c&&c.y1!=null){const RH0=rowH(m.row),Ly=c.y1-c.y0,n=nrOf(m),rh=Ly/n;let j=Math.floor((num(m.row.y)+RH0/2-c.y0)/rh);j=Math.max(0,Math.min(n-1,j))+dir;if(j<0)j=n-1;else if(j>n-1)j=0;
-    m.row={...m.row,y:c.y0+j*rh,h:rh,c:bc(m.row.c)};if(!noSnap)commit();const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}return}}
+  {const BY=cellsY(m);if(BY){const n=BY.length-1;let j=cellAt(BY,num(m.row.y)+rowH(m.row)/2)+dir;if(j<0)j=n-1;else if(j>n-1)j=0;
+    m.row={...m.row,y:BY[j],h:BY[j+1]-BY[j],c:bc(m.row.c)};if(!noSnap)commit();const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}return}}
   const RH=rowH(m.row),pw=n=>document.querySelector(`#pvBody .pgw[data-pg="${n}"]`),H=+(pw(m.row.pg)?.dataset.h||1000);let y=num(m.row.y)+RH*dir,pg=num(m.row.pg);
   if(y>H-RH&&pg<pdfDoc.numPages){pg++;y=0}else if(y<0&&pg>1){pg--;y=+(pw(pg)?.dataset.h||1000)-RH}
   const H2=+(pw(pg)?.dataset.h||1000);m.row={...rX(m.row),pg,y:Math.round(Math.max(0,Math.min(y,H2-RH))),h:RH,c:bc(m.row.c)};if(!noSnap)commit();
