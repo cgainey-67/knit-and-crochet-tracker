@@ -122,10 +122,11 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .pgw svg.mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pvBody.draw svg.mk{pointer-events:auto;touch-action:none;cursor:crosshair}
 .nt{position:absolute;max-width:45%;background:#fff3a6;color:#2a1a1f;border:1px solid #d9c25b;border-radius:6px;padding:4px 8px;font-size:14px;line-height:1.3;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;transform:translateY(-50%)}
-.rm{z-index:2;position:absolute;left:-6px;right:-6px;background:rgba(122,101,83,.16);border-top:3px solid #7a6553;border-bottom:3px solid #7a6553;touch-action:none;cursor:ns-resize;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding-right:6px}
+.rm{mix-blend-mode:multiply;z-index:2;position:absolute;left:-6px;right:-6px;background:rgba(122,101,83,.16);border-top:3px solid #7a6553;border-bottom:3px solid #7a6553;touch-action:none;cursor:ns-resize;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding-right:6px}
 .rm::before{content:'';position:absolute;left:0;right:0;top:-20px;bottom:-20px}
 .rm::after{content:'';position:absolute;left:50%;bottom:-8px;width:40px;height:8px;margin-left:-20px;border-radius:99px;background:#7a6553;pointer-events:none}
-.cm{position:absolute;top:0;bottom:0;z-index:1;background:rgba(122,101,83,.16);border-left:3px solid #7a6553;border-right:3px solid #7a6553;touch-action:none;cursor:ew-resize}
+.cm{mix-blend-mode:multiply;position:absolute;top:0;bottom:0;z-index:1;background:rgba(122,101,83,.16);border-left:3px solid #7a6553;border-right:3px solid #7a6553;touch-action:none;cursor:ew-resize}
+.rm.sel{border-width:6px 0;border-style:dashed}.cm.sel{border-width:0 6px;border-style:dashed}
 .cm::before{content:'';position:absolute;top:0;bottom:0;left:-20px;right:-20px}
 .cm::after{content:'';position:absolute;top:50%;right:-8px;height:40px;width:8px;margin-top:-20px;border-radius:99px;background:#7a6553;pointer-events:none}
 .rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#7a6553;color:#fff;border-color:#7a6553}
@@ -578,7 +579,7 @@ async function drawPdf(){
   }
 }
 async function openPdf(id,name){
-  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';$('#pvNote').hidden=true;toolsUI();
+  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;$('#pvNote').hidden=true;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
   try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
     if(isPdf){const L=await loadPdfLib();pdfDoc=await L.getDocument({data:buf}).promise}
@@ -605,13 +606,13 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row)}:null,col:x.col&&typeof x.col==='object'?colOk(x.col):null}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   return m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};
 }
 function saveMarks(){
   clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
-  const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row)}:null,col=m.row?colOk(m.col||{x:500-CW/2}):null;
+  const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
   if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
   else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col}))}catch(e){toast('Could not save your pattern markup.')}
 }
@@ -619,21 +620,23 @@ function marks(){return pvM&&pvM.id===pvId?pvM:null}
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
 function commit(){if(!pvM)return;clearTimeout(pvMT);pvMT=setTimeout(saveMarks,500);document.querySelectorAll('#pvBody .pgw').forEach(paintPage);toolsUI()}
 const cOk=c=>MCOL.includes(c)?c:MCOL[0];
+let pvSel=null;const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
 function toolsUI(){
   const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser']];const m=marks();
   $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
-   MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvColor===c}"></button>`).join('')+
+   MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&m&&m.row?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('')+
    `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
   $('#pvBody').classList.toggle('draw',['hl','pen','note','erase'].includes(pvTool));
 }
 $('#pvTools').addEventListener('click',e=>{
-  const c=e.target.closest('[data-col]');if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
+  const c=e.target.closest('[data-col]');if(c&&pvSel){const m=marks();if(m&&m.row){const k=pvSel==='row'?'row':'col',o=k==='row'?m.row:colOk(m.col||{x:500-CW/2}),cur=bc(m[k]&&m[k].c);snap();m[k]={...o,c:cur===c.dataset.col?null:bc(c.dataset.col)};commit()}return}
+  if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
   if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);commit()}return}
   if(t==='up'||t==='down'){rowStep(t==='up'?-1:1);return}
-  if(t==='left'||t==='right'){if(!m.row)return;const c=colOk(m.col||{x:500-CW/2}),x=Math.round(Math.max(0,Math.min(1000-c.w,c.x+(t==='left'?-c.w:c.w))));if(x===c.x)return;snap();m.col={x,w:c.w};commit();return}
-  if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h};commit();return}
-  if(t==='row'){snap();if(m.row){m.row=null;m.col=null}else{m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
+  if(t==='left'||t==='right'){if(!m.row)return;const c=colOk(m.col||{x:500-CW/2}),x=Math.round(Math.max(0,Math.min(1000-c.w,c.x+(t==='left'?-c.w:c.w))));if(x===c.x)return;snap();m.col={x,w:c.w,c:bc(m.col&&m.col.c)};commit();return}
+  if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h,c:bc(m.row.c)};commit();return}
+  if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null}else{m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
     const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w){pvUndo.pop();return}const r=w.getBoundingClientRect();m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))}}
     commit();return}
   pvTool=t;toolsUI();
@@ -650,8 +653,8 @@ function paintPage(w){
     else if(it.t==='note'){const d=document.createElement('div');d.className='nt';d.dataset.k=k;d.textContent=String(it.text||'');d.style.left=Math.min(96,num(it.x)/10)+'%';d.style.top=(num(it.y)/H*100)+'%';w.appendChild(d)}
   });
   w.insertBefore(svg,w.children[1]||null);
-  if(m.row&&num(m.row.pg)===i){const r=document.createElement('div');r.className='rm';r.style.top=(num(m.row.y)/H*100)+'%';r.style.height=(rowH(m.row)/H*100)+'%';r.setAttribute('aria-label','Row marker');w.appendChild(r);
-    const c=colOk(m.col||{x:500-CW/2}),v=document.createElement('div');v.className='cm';v.style.left=(c.x/10)+'%';v.style.width=(c.w/10)+'%';v.setAttribute('aria-label','Stitch marker');w.appendChild(v)}
+  if(m.row&&num(m.row.pg)===i){const r=document.createElement('div');r.className='rm';r.style.top=(num(m.row.y)/H*100)+'%';r.style.height=(rowH(m.row)/H*100)+'%';r.style.background=tint(bc(m.row.c));if(pvSel==='row')r.classList.add('sel');r.setAttribute('aria-label','Row marker');w.appendChild(r);
+    const c=colOk(m.col||{x:500-CW/2}),v=document.createElement('div');v.className='cm';v.style.left=(c.x/10)+'%';v.style.width=(c.w/10)+'%';v.style.background=tint(bc(m.col&&m.col.c));if(pvSel==='col')v.classList.add('sel');v.setAttribute('aria-label','Stitch marker');w.appendChild(v)}
 }
 let pvDraw=null;
 const ptOf=(e,w)=>{const r=w.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.width*1000)]};
@@ -665,6 +668,7 @@ $('#pvBody').addEventListener('pointerdown',e=>{
   const rm=e.target.closest('.rm');const w=e.target.closest('.pgw');const m=marks();if(!w||!m)return;
   if(rm){if(e.pointerType==='touch')return;snap();pvDraw={t:'row',moved:false,el:rm,mode:rmMode(rm,e.clientY)};try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
   const cm=e.target.closest('.cm');if(cm){if(e.pointerType==='touch')return;snap();pvDraw={t:'col',moved:false,el:cm,mode:cmMode(cm,e.clientX)};try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
+  if(pvSel){pvSel=null;commit()}
   const nt=e.target.closest('.nt');
   if(nt){if(pvTool==='erase'){snap();m.items.splice(+nt.dataset.k,1);commit()}else openNote(+nt.dataset.k);e.preventDefault();return}
   if(!e.target.closest('svg.mk'))return;
@@ -681,12 +685,12 @@ function pvMove(e){
   if(!pvDraw)return;
   if(pvDraw.t==='col'){const m=marks();if(!m||!m.row)return;const w=pvDraw.el.parentNode;if(!w||!w.dataset)return;const [x]=ptOf(e,w),c=colOk(m.col||{x:500-CW/2});let L=c.x,W=c.w;
     if(pvDraw.mode==='mv'){L=Math.round(Math.max(0,Math.min(1000-W,x-W/2)))}else if(pvDraw.mode==='cr'){W=Math.max(8,Math.min(400,1000-L,Math.round(x-L)))}else{const rt=L+W;L=Math.round(Math.max(0,rt-400,Math.min(rt-8,x)));W=rt-L}
-    if(L!==c.x||W!==c.w){m.col={x:L,w:W};pvDraw.moved=true;pvDraw.el.style.left=(L/10)+'%';pvDraw.el.style.width=(W/10)+'%'}return}
+    if(L!==c.x||W!==c.w){m.col={x:L,w:W,c:bc(m.col&&m.col.c)};pvDraw.moved=true;pvDraw.el.style.left=(L/10)+'%';pvDraw.el.style.width=(W/10)+'%'}return}
   if(pvDraw.t==='row'&&pvDraw.mode!=='mv'){const m=marks();if(!m||!m.row)return;const w=pvDraw.el.parentNode;if(!w||!w.dataset)return;const H=+w.dataset.h,[,y]=ptOf(e,w),r=m.row,h0=rowH(r);let top=num(r.y),h=h0;
     if(pvDraw.mode==='rb'){h=Math.max(20,Math.min(300,H-top,Math.round(y-top)))}else{const bot=top+h0;top=Math.round(Math.max(0,bot-300,Math.min(bot-20,y)));h=bot-top}
-    if(top!==num(r.y)||h!==h0){m.row={pg:num(r.pg),y:top,h};pvDraw.moved=true;pvDraw.el.style.top=(top/H*100)+'%';pvDraw.el.style.height=(h/H*100)+'%'}return}
+    if(top!==num(r.y)||h!==h0){m.row={pg:num(r.pg),y:top,h,c:bc(r.c)};pvDraw.moved=true;pvDraw.el.style.top=(top/H*100)+'%';pvDraw.el.style.height=(h/H*100)+'%'}return}
   if(pvDraw.t==='row'){const m=marks();const pgs=[...document.querySelectorAll('#pvBody .pgw')];const w=pgs.find(w=>{const r=w.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom});if(!w||!m.row)return;
-    const [,y]=ptOf(e,w);const RH=rowH(m.row),H=+w.dataset.h,ny={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(H-RH,y-RH/2))),h:RH};if(ny.pg!==m.row.pg||Math.abs(ny.y-m.row.y)>=1){m.row=ny;pvDraw.moved=true;const el=pvDraw.el;if(el.parentNode!==w)w.appendChild(el);el.style.top=(ny.y/H*100)+'%';el.style.height=(RH/H*100)+'%'}return}
+    const [,y]=ptOf(e,w);const RH=rowH(m.row),H=+w.dataset.h,ny={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(H-RH,y-RH/2))),h:RH,c:bc(m.row.c)};if(ny.pg!==m.row.pg||Math.abs(ny.y-m.row.y)>=1){m.row=ny;pvDraw.moved=true;const el=pvDraw.el;if(el.parentNode!==w)w.appendChild(el);el.style.top=(ny.y/H*100)+'%';el.style.height=(RH/H*100)+'%'}return}
   const [x,y]=ptOf(e,pvDraw.w);
   if(pvDraw.t==='hl'){const x0=Math.min(pvDraw.s[0],x),x1=Math.max(pvDraw.s[0],x),yc=(pvDraw.s[1]+y)/2,hh=Math.max(24,Math.abs(y-pvDraw.s[1]));pvDraw.r={x:x0,y:Math.round(yc-hh/2),w:Math.max(4,x1-x0),h:Math.round(hh)};const r=pvDraw.r;['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]))}
   else{const L=pvDraw.p[pvDraw.p.length-1];if(Math.hypot(L[0]-x,L[1]-y)>=2&&pvDraw.p.length<600){pvDraw.p.push([x,y]);pvDraw.el.setAttribute('d',pathD(pvDraw.p))}}
@@ -694,7 +698,7 @@ function pvMove(e){
 $('#pvBody').addEventListener('pointermove',e=>{if(pvDraw&&pvDraw.touch)return;pvMove(e)});
 function pvEnd(){
   const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();
-  if(d.t==='row'||d.t==='col'){if(d.moved)commit();else pvUndo.pop();return}
+  if(d.t==='row'||d.t==='col'){if(d.moved)commit();else{pvUndo.pop();pvSel=pvSel===d.t?null:d.t;commit();if(pvSel)toast('Tap a color dot to color the '+(pvSel==='row'?'row':'stitch')+' marker.')}return}
   if(d.t==='hl'&&d.r&&d.r.w>6){snap();m.items.push({t:'hl',pg:d.i,c:pvColor,...d.r})}
   else if(d.t==='pen'&&d.p.length>1){snap();m.items.push({t:'pen',pg:d.i,c:pvColor,pts:d.p.flat()})}
   commit();
@@ -706,7 +710,7 @@ const pvPEnd=()=>{if(pvDraw&&pvDraw.touch)return;pvEnd()};$('#pvBody').addEventL
 function rowStep(dir){const m=marks();if(!m||!m.row||!pdfDoc)return;snap();
   const RH=rowH(m.row),pw=n=>document.querySelector(`#pvBody .pgw[data-pg="${n}"]`),H=+(pw(m.row.pg)?.dataset.h||1000);let y=num(m.row.y)+RH*dir,pg=num(m.row.pg);
   if(y>H-RH&&pg<pdfDoc.numPages){pg++;y=0}else if(y<0&&pg>1){pg--;y=+(pw(pg)?.dataset.h||1000)-RH}
-  const H2=+(pw(pg)?.dataset.h||1000);m.row={pg,y:Math.round(Math.max(0,Math.min(y,H2-RH))),h:RH};commit();
+  const H2=+(pw(pg)?.dataset.h||1000);m.row={pg,y:Math.round(Math.max(0,Math.min(y,H2-RH))),h:RH,c:bc(m.row.c)};commit();
   const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}}
 $('#pvBody').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)rowStep(+b.dataset.rm)});
 let pvNoteK=-1;
