@@ -318,8 +318,7 @@ function renderDetail(){
   const tot=num(p.rowsTotal),P=pct(p),keep=xcKeep();
   $('#ctr').innerHTML=`<span class="lbl">Progress</span><span class="big" id="cnt">${P}%</span>
    <div><div class="meter"><i style="width:${P}%"></i></div></div>
-   <label class="lbl">Set your progress<input type="range" id="prog" min="0" max="100" step="5" value="${P}"></label>${xcHtml(p)}`;
-  xcRestore(keep);
+   <label class="lbl">Set your progress<input type="range" id="prog" min="0" max="100" step="5" value="${P}"></label>`;
   const dd=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   const yarn=[p.yarnBrand,p.colorway].filter(Boolean).join(', ');
   const MY=moreY(p),yAmt=(yd,sk)=>[num(yd)?num(yd).toLocaleString()+' yd':'',num(sk)?num(sk)+(num(sk)===1?' skein':' skeins'):''].filter(Boolean).join(', ');
