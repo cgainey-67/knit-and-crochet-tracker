@@ -587,13 +587,13 @@ async function drawPdf(){
   const job=++pvJob,body=$('#pvBody');if(!pdfDoc)return;
   body.innerHTML='';const W=Math.max(200,body.clientWidth-24),dpr=Math.min(2,window.devicePixelRatio||1);
   if(pdfDoc.img){const im=pdfDoc.img,iw=im.naturalWidth||1,ih=im.naturalHeight||1,sc=W/iw*pvZoom;const c=document.createElement('canvas');c.width=Math.floor(iw*sc*dpr);c.height=Math.floor(ih*sc*dpr);c.style.width=Math.floor(iw*sc)+'px';c.style.height=Math.floor(ih*sc)+'px';c.setAttribute('aria-label','Chart picture');c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);keyUI();autoDir();return}
+    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);keyUI();autoBars();autoDir();return}
   for(let i=1;i<=pdfDoc.numPages;i++){
     const pg=await pdfDoc.getPage(i);if(job!==pvJob)return;
     const v0=pg.getViewport({scale:1}),sc=W/v0.width*pvZoom,v=pg.getViewport({scale:sc*dpr});
     const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v.width/dpr)+'px';c.style.height=Math.floor(v.height/dpr)+'px';c.setAttribute('aria-label','Page '+i);
     const w=document.createElement('div');w.className='pgw';w.dataset.pg=i;w.dataset.h=Math.round(1000*v0.height/v0.width);w.appendChild(c);body.appendChild(w);paintPage(w);
-    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(job!==pvJob)return;if(marks()?.key&&num(marks().key.pg)===i)keyUI();if(i===1)autoDir();
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(job!==pvJob)return;if(marks()?.key&&num(marks().key.pg)===i)keyUI();if(i===1){autoBars();autoDir()}
   }
 }
 async function openPdf(id,name){
@@ -628,15 +628,15 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c),...rX(x.row)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:x.dir==='written'?'written':'chart',knit:x.knit==='round'?'round':'flat',trav:x.trav==='ltr'?'ltr':'rtl',stt:!!x.stt,ns:num(x.ns)||null,nr:num(x.nr)||null,bw:BWS[x.bw]?x.bw:'med',dset:!!x.dset}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c),...rX(x.row)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:x.dir==='written'?'written':'chart',knit:x.knit==='round'?'round':'flat',trav:x.trav==='ltr'?'ltr':'rtl',stt:!!x.stt,ns:num(x.ns)||null,nr:num(x.nr)||null,bw:BWS[x.bw]?x.bw:'med',dset:!!x.dset,off:!!x.off}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   return m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};
 }
 function saveMarks(){
   clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
   const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c),...rX(m.row)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
-  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset}))}catch(e){toast('Could not save your pattern markup.')}
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
@@ -695,8 +695,7 @@ $('#pvTools').addEventListener('click',e=>{
   if(t==='up'||t==='down'){rowStep(t==='up'?-1:1);return}
   if(t==='left'||t==='right'){if(!m.row)return;const c=colOk(m.col||{x:500-CW/2}),x=Math.round(Math.max(0,Math.min(1000-c.w,c.x+(t==='left'?-c.w:c.w))));if(x===c.x)return;snap();m.col={...c,x,c:bc(m.col&&m.col.c)};commit();return}
   if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={...rX(m.row),pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h,c:bc(m.row.c)};commit();return}
-  if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null;pvMsg('')}else{pvMsg('Tap above or below the bar to move it that way.');m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
-    const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w){pvUndo.pop();return}const r=w.getBoundingClientRect();m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))}}
+  if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null;m.off=true;pvMsg('')}else{if(!placeBars(m)){pvUndo.pop();return}m.off=false;pvMsg('Tap above or below the bar to move it that way.')}
     commit();return}
   pvTool=pvTool==='key'&&t==='key'?'scroll':t;toolsUI();if(pvTool==='key')pvMsg('Drag a box around the chart key. It will stay pinned at the bottom while you scroll.');
 });
@@ -834,6 +833,9 @@ function hasGrid(pg){const cv=pageCanvas(pg);if(!cv||!cv.width||!cv.height)retur
   const st=Math.max(1,Math.floor(W/500)),bs=[];let ink=0,M=0;
   for(let x=0;x<W;x+=st){let run=0,best=0,gap=0;for(let y=0;y<H;y++){const q=(y*W+x)*4;if(d[q]+d[q+1]+d[q+2]<640){ink++;run+=gap+1;gap=0;if(run>best)best=run}else if(run&&gap<2)gap++;else{run=0;gap=0}}bs.push([x,best]);if(best>M)M=best}
   if(!ink)return null;if(M<H*0.15)return false;let lines=0,last=-99;for(const[x,v]of bs)if(v>=M*0.8){if(x-last>st*2)lines++;last=x}return lines>=5}
+function placeBars(m){const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
+  const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w)return false;const r=w.getBoundingClientRect();m.col={x:500-CW/2,w:CW};m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))};return true}
+function autoBars(){const m=marks();if(!m||m.row||m.off||!pdfDoc)return;if(placeBars(m))commit()}
 function autoDir(){const m=marks();if(!m||m.dset||!pdfDoc)return;const g=hasGrid(1);if(g==null)return;const want=g?'chart':'written';if((m.dir==='written'?'written':'chart')===want)return;m.dir=want;if(want==='written'&&pvSel==='col')pvSel=null;commit()}
 function textStep(m,dir){const X=rX(m.row),pg=num(m.row.pg),Ls=textLines(pg,X.x0,X.x1);if(!Ls)return false;const ctr=num(m.row.y)+rowH(m.row)/2;
   let k=Ls.findIndex(l=>ctr>=l[0]&&ctr<=l[1]);
