@@ -20,6 +20,8 @@ h1,h2,.big{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:
 .top{background:var(--berry);color:#fff;padding-block:clamp(24px,4vw,44px) 20px}
 .hd{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
+.brand{display:flex;align-items:center;gap:clamp(12px,2vw,20px)}
+.logo{flex:none;width:clamp(52px,7vw,72px);height:auto;border-radius:22%;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .figs{display:flex;flex-wrap:wrap;gap:12px 32px}
 .figs div{display:grid}.figs b{font:700 30px/1 Fraunces,Georgia,serif}.figs span{font-size:14px;opacity:.88}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
@@ -149,7 +151,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
 </style></head><body>
 <header class="top"><div class="wrap">
-  <div class="hd"><h1>My knitting and crochet projects</h1><div class="figs" id="figs"></div></div>
+  <div class="hd"><div class="brand"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#ece5da"/><g fill="none" stroke="#5b5047" stroke-width="34" stroke-linecap="round"><line x1="300" y1="250" x2="770" y2="770"/><circle cx="512" cy="540" r="230" fill="#ece5da"/><clipPath id="logoC"><circle cx="512" cy="540" r="230"/></clipPath><g clip-path="url(#logoC)"><path d="M300 430 Q512 350 724 470"/><path d="M285 540 Q512 455 740 580"/><path d="M300 650 Q512 565 724 690"/></g><path d="M375 725 Q330 800 210 805"/></g><circle cx="292" cy="241" r="34" fill="#b59e86"/></svg><h1>My knitting and crochet projects</h1></div><div class="figs" id="figs"></div></div>
   <div class="bar">
     <input id="q" type="search" placeholder="Search projects or yarn" aria-label="Search projects">
     <select id="craftF" aria-label="Craft"><option value="all">All crafts</option><option value="knit">Knitting</option><option value="crochet">Crochet</option></select>
