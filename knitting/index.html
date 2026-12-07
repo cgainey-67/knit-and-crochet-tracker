@@ -107,7 +107,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .primary{background:var(--berry);color:#fff;border-color:var(--berry);font-weight:800}
 #lb img{display:block;max-width:100%;max-height:70dvh;margin:auto}
 #pv{width:min(980px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none}
-#pv{position:fixed}
+#pv{position:fixed;touch-action:manipulation}
 #pv[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .pvh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1.5px solid var(--line)}
 .pvh strong{flex:1 1 160px;overflow-wrap:anywhere}
@@ -128,6 +128,16 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#7a6553;color:#fff;border-color:#7a6553}
 #pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
 #pvNote[hidden]{display:none}
+#pvChart{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:10px;display:grid;gap:8px;z-index:4}
+.chr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}.chr[hidden]{display:none}
+#pvChart[hidden],#pvChartF[hidden]{display:none}
+#pvChart .chr>button{min-width:56px;min-height:50px;font-size:26px;font-weight:800}
+#pvChart .chr>button.plus{background:var(--teal);color:#fff;border-color:var(--teal)}
+#pvChart strong{display:block;font-size:17px}#pvChart .lbl{display:block;line-height:1.3}
+#pvChart #pvChSet{min-height:32px;font-size:13px;padding:0 10px;justify-self:start}
+#pvBody.hasbar{padding-bottom:200px}
+#pvChartF{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:14px;display:grid;gap:10px;z-index:6;max-height:calc(100% - 24px);overflow:auto}
+#pvChartF label{display:grid;gap:4px;font-size:14px}
 .pats{display:grid;gap:8px}
 .pat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 8px 8px 14px}
 .pat span{flex:1 1 160px;font-weight:600;overflow-wrap:anywhere}
@@ -182,7 +192,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
 </main>
 <section class="rav" id="rav" hidden><div class="wrap"><h2>From Ravelry</h2><p class="sub" id="ravNote"></p><div class="bar" style="margin-top:16px"><div id="ravTabs" style="display:flex;flex-wrap:wrap;gap:8px"></div><input id="ravQ" type="search" placeholder="Search Ravelry patterns" aria-label="Search Ravelry patterns" style="flex:1 1 220px;max-width:340px"></div><div class="rgrid" id="ravGrid"></div><button id="ravMore" style="margin-top:14px" hidden>Show more</button></div></section>
 <input type="file" id="photoIn" accept="image/*" multiple hidden>
-<input type="file" id="pdfIn" accept="application/pdf,.pdf" hidden>
+<input type="file" id="pdfIn" accept="application/pdf,.pdf,image/*" hidden>
 <dialog id="dlg"><form id="frm" method="dialog">
   <h2 class="full" id="dlgT" style="font-size:28px">New project</h2>
   <label>Project name *<input id="f-name" required maxlength="120"></label>
@@ -209,7 +219,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div></div><div id="pvBody"></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div></div><div id="pvBody"></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form><div id="pvChart" hidden><div class="chr"><button type="button" data-ch="-1" aria-label="Chart row back">−</button><div><strong id="pvChRow"></strong><span class="lbl" id="pvChSub"></span></div><button type="button" class="plus" data-ch="1" aria-label="Next chart row">+</button></div><div class="chr" id="pvStRow"><button type="button" data-cs="-1" aria-label="Stitch back">−</button><div><strong id="pvChSt"></strong><span class="lbl">Tap a square on the chart to jump there</span></div><button type="button" class="plus" data-cs="1" aria-label="Next stitch">+</button></div><button type="button" id="pvChSet">Chart settings</button></div><form id="pvChartF" hidden><strong>Chart row counter</strong><label>Rows in the chart<input id="chRows" type="number" min="1" max="500" required inputmode="numeric"></label><label>Stitches across (needed for stitch tracking)<input id="chCols" type="number" min="0" max="500" inputmode="numeric"></label><label>Worked<select id="chFlat"><option value="1">Flat (back and forth)</option><option value="0">In the round</option></select></label><label>Current chart row<input id="chStart" type="number" min="1" max="500" inputmode="numeric"></label><label>Current stitch<input id="chSt" type="number" min="1" max="500" inputmode="numeric"></label><div class="acts"><button class="primary" type="submit">Save chart</button><button type="button" id="chX">Cancel</button><button type="button" id="chRedraw">Redraw box</button><button type="button" id="chDel">Remove chart</button></div></form></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
 {
@@ -302,7 +312,7 @@ function renderDetail(){
   const photos=(p.photos||[]).filter(id=>typeof id==='string'&&/^[\w.~:@+-]+$/.test(id));
   const ri=rImg(p.ravImg)||(p.ravelryId&&rav?rImg([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)?.img):'');
   $('#dbody').innerHTML=`<div style="margin:22px 0"><h3>Pattern</h3><div class="pats">${pats.map(x=>`<div class="pat"><span>${esc(x.name||'Pattern PDF')}</span><button class="primary" data-pdf="${esc(x.id)}">View pattern</button><button data-pdfdel="${esc(x.id)}" aria-label="Remove pattern">Remove</button></div>`).join('')}
-   ${p.sample?'<span class="lbl">Add your own project to attach a pattern.</span>':assets?'<button data-act="pdf" style="justify-self:start">+ Attach pattern PDF</button>':(pats.length?'':'<span class="lbl">Pattern uploads are not available in this view.</span>')}</div></div>
+   ${p.sample?'<span class="lbl">Add your own project to attach a pattern.</span>':assets?'<button data-act="pdf" style="justify-self:start">+ Attach pattern or chart (PDF or picture)</button>':(pats.length?'':'<span class="lbl">Pattern uploads are not available in this view.</span>')}</div></div>
    <dl>${MY.length?yAll:dd('Yarn',yarn)}${dd('Suggested yarn',p.suggestedYarn||(p.ravelryId&&rav?([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)||{}).suggested:''))}${MY.length?'':dd('Weight',p.weight)}${MY.length?'':dd('Amount',amt)}${dd(craft(p)==='crochet'?'Hook':'Needles',p.needle)}${dd('Started',fmtDate(p.start))}${dd('Finished',fmtDate(p.finish))}</dl>
    ${(h=>h?`<div style="margin-top:22px" class="yd"><h3>Yarn substitutes</h3>${h}</div>`:'')(yarnHelp(p.ravelryId&&rav?[...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId):null,p.weight,p.yards))}
    <div style="margin-top:22px"><h3>Notes</h3><p class="notes">${p.notes?esc(p.notes):'<span class="lbl">No notes yet. Use Edit to add some.</span>'}</p></div>
@@ -551,7 +561,7 @@ $('#pdfIn').addEventListener('change',async e=>{
   const p=cur(),f=e.target.files[0];e.target.value='';if(!p||!assets||!f)return;
   if(f.size>20*1024*1024){toast('That file is over 20 MB, too large to attach.');return}
   toast('Attaching pattern…');
-  try{const r=await assets.upload(f);p.patterns=[...(Array.isArray(p.patterns)?p.patterns:[]),{id:r.id,name:String(f.name||'Pattern PDF').replace(/\.pdf$/i,'').slice(0,120)}];save(p);render();toast('Pattern attached')}
+  try{const r=await assets.upload(f);p.patterns=[...(Array.isArray(p.patterns)?p.patterns:[]),{id:r.id,name:String(f.name||'Pattern').replace(/\.(pdf|jpe?g|png|gif|webp|heic)$/i,'').slice(0,120)}];save(p);render();toast('Pattern attached')}
   catch(err){toast('The pattern could not be attached. Try again.')}
 });
 let pdfLib=null,pdfDoc=null,pvZoom=1,pvJob=0;
@@ -564,6 +574,8 @@ function loadPdfLib(){
 async function drawPdf(){
   const job=++pvJob,body=$('#pvBody');if(!pdfDoc)return;
   body.innerHTML='';const W=Math.max(200,body.clientWidth-24),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(pdfDoc.img){const im=pdfDoc.img,iw=im.naturalWidth||1,ih=im.naturalHeight||1,sc=W/iw*pvZoom;const c=document.createElement('canvas');c.width=Math.floor(iw*sc*dpr);c.height=Math.floor(ih*sc*dpr);c.style.width=Math.floor(iw*sc)+'px';c.style.height=Math.floor(ih*sc)+'px';c.setAttribute('aria-label','Chart picture');c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);chartUI();return}
   for(let i=1;i<=pdfDoc.numPages;i++){
     const pg=await pdfDoc.getPage(i);if(job!==pvJob)return;
     const v0=pg.getViewport({scale:1}),sc=W/v0.width*pvZoom,v=pg.getViewport({scale:sc*dpr});
@@ -573,9 +585,12 @@ async function drawPdf(){
   }
 }
 async function openPdf(id,name){
-  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';$('#pvNote').hidden=true;toolsUI();
+  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';$('#pvNote').hidden=true;$('#pvChartF').hidden=true;pendChart=null;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
-  try{const L=await loadPdfLib();const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();pdfDoc=await L.getDocument({data:buf}).promise;const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();await drawPdf()}
+  try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
+    if(isPdf){const L=await loadPdfLib();pdfDoc=await L.getDocument({data:buf}).promise}
+    else{const url=URL.createObjectURL(new Blob([buf]));const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});pdfDoc={numPages:1,img:im}}
+    const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();await drawPdf()}
   catch(err){$('#pvBody').innerHTML='<p class="lbl">This pattern could not be opened here. Check your connection and try again.</p>'}
 }
 $('#pvX').onclick=()=>{pvJob++;$('#pv').close()};
@@ -595,17 +610,47 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row)}:null}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row)}:null,chart:cleanChart(x.chart)}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   return m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};
 }
 function saveMarks(){
   clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
   const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
-  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row}))}catch(e){toast('Could not save your pattern markup.')}
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,chart:cleanChart(m.chart),updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,chart:cleanChart(m.chart)}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
+function cleanChart(c){if(!c||typeof c!=='object')return null;const o={};for(const k of ['pg','x','y','w','h','rows','cols','row','reps','st'])o[k]=num(c[k]);o.flat=c.flat!==false&&c.flat!==0;if(o.rows<1||o.w<=0||o.h<=0)return null;return o}
+let pendChart=null;
+const rtl=(c,r)=>!c.flat||r%2===1;
+const colOf=(c,r,st)=>{const n=num(c.cols);return rtl(c,r)?n-st:st-1};
+function chartUI(){const m=marks(),c=m&&m.chart;const bar=$('#pvChart');bar.hidden=!c;$('#pvBody').classList.toggle('hasbar',!!c);if(!c)return;
+  const R=Math.max(1,num(c.rows)),r=Math.min(R,Math.max(1,num(c.row)||1));$('#pvChRow').textContent=`Chart row ${r} of ${R}`;
+  $('#pvChSub').textContent=(c.flat?(r%2?'Right side, read right to left ←':'Wrong side, read left to right →'):'Read right to left ←')+(num(c.reps)?`, repeat ${num(c.reps)+1}`:'');
+  const n=num(c.cols);$('#pvStRow').hidden=!n;if(n)$('#pvChSt').textContent=`Stitch ${Math.min(n,Math.max(1,num(c.st)||1))} of ${n}`}
+function openChartForm(isNew){const m=marks();if(!m)return;const c=isNew?null:m.chart;
+  $('#chRows').value=c?num(c.rows):'';$('#chCols').value=c&&num(c.cols)?num(c.cols):'';$('#chFlat').value=c&&!c.flat?'0':'1';$('#chStart').value=c?Math.max(1,num(c.row)):1;$('#chSt').value=c?Math.max(1,num(c.st)||1):1;
+  $('#chRedraw').hidden=isNew;$('#chDel').hidden=isNew;$('#pvChartF').hidden=false;$('#chRows').focus()}
+function closeChartForm(){$('#pvChartF').hidden=true;pendChart=null;pvTool='scroll';toolsUI();document.querySelectorAll('#pvBody .pgw').forEach(paintPage)}
+$('#pvChartF').addEventListener('submit',e=>{e.preventDefault();const m=marks();if(!m)return;const rect=pendChart||m.chart;if(!rect)return;
+  const rows=Math.max(1,Math.min(500,Math.floor(num($('#chRows').value))));if(!num($('#chRows').value)){$('#chRows').focus();return}
+  const cols=Math.max(0,Math.min(500,Math.floor(num($('#chCols').value)))),row=Math.max(1,Math.min(rows,Math.floor(num($('#chStart').value))||1));
+  const st=cols?Math.max(1,Math.min(cols,Math.floor(num($('#chSt').value))||1)):1;
+  snap();m.chart={pg:num(rect.pg),x:Math.round(num(rect.x)),y:Math.round(num(rect.y)),w:Math.round(num(rect.w)),h:Math.round(num(rect.h)),rows,cols,flat:$('#chFlat').value==='1',row,st,reps:pendChart?0:num(m.chart&&m.chart.reps)};
+  $('#pvChartF').hidden=true;pendChart=null;pvTool='scroll';commit();setTimeout(chartScroll,50)});
+$('#chX').onclick=closeChartForm;
+$('#chRedraw').onclick=()=>{$('#pvChartF').hidden=true;pvTool='chart';toolsUI();toast('Drag a new box around the chart.')};
+$('#chDel').onclick=()=>{const m=marks();$('#pvChartF').hidden=true;if(m&&m.chart){snap();m.chart=null;pvTool='scroll';commit();toast('Chart removed')}};
+function chartScroll(){const b=document.querySelector('#pvBody .chband');if(!b)return;const body=$('#pvBody'),bt=body.getBoundingClientRect(),r=b.getBoundingClientRect();if(r.top<bt.top+30||r.bottom>bt.bottom-130)body.scrollTop+=r.top-(bt.top+bt.height*0.4)}
+function chartStep(d,keepSt){const m=marks(),c=m&&m.chart;if(!c)return;snap();const R=Math.max(1,num(c.rows));let r=Math.max(1,num(c.row)||1)+d,reps=num(c.reps);
+  if(r>R){r=1;reps++;toast('Chart repeat '+reps+' done')}else if(r<1){if(reps>0){reps--;r=R}else{r=1}}
+  m.chart={...c,row:r,reps,st:keepSt||1};commit();chartScroll()}
+function stitchStep(d){const m=marks(),c=m&&m.chart,n=num(c&&c.cols);if(!n)return;let st=Math.max(1,num(c.st)||1)+d;
+  if(st>n){chartStep(1);return}
+  if(st<1){if(num(c.row)>1||num(c.reps)>0){chartStep(-1,n);return}st=1}
+  snap();m.chart={...c,st};commit();chartScroll()}
+$('#pvChart').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b){chartStep(+b.dataset.ch);return}const s2=e.target.closest('[data-cs]');if(s2){stitchStep(+s2.dataset.cs);return}if(e.target.id==='pvChSet')openChartForm(false)});
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
 function commit(){if(!pvM)return;clearTimeout(pvMT);pvMT=setTimeout(saveMarks,500);document.querySelectorAll('#pvBody .pgw').forEach(paintPage);toolsUI()}
 const cOk=c=>MCOL.includes(c)?c:MCOL[0];
@@ -613,13 +658,14 @@ function toolsUI(){
   const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser']];const m=marks();
   $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
    MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvColor===c}"></button>`).join('')+
-   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Row marker</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
-  $('#pvBody').classList.toggle('draw',['hl','pen','note','erase'].includes(pvTool));
+   `<button type="button" data-tool="chart" aria-pressed="${pvTool==='chart'||!!(m&&m.chart)}">Chart</button><button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Row marker</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
+  $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','chart'].includes(pvTool));chartUI();
 }
 $('#pvTools').addEventListener('click',e=>{
   const c=e.target.closest('[data-col]');if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
   if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);commit()}return}
+  if(t==='chart'){if(m.chart){openChartForm(false);return}pvTool=pvTool==='chart'?'scroll':'chart';toolsUI();if(pvTool==='chart')toast('Drag a box around the chart, from one corner to the opposite corner.');return}
   if(t==='up'||t==='down'){rowStep(t==='up'?-1:1);return}
   if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h};commit();return}
   if(t==='row'){snap();if(m.row)m.row=null;else{const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
@@ -638,6 +684,13 @@ function paintPage(w){
     else if(it.t==='pen'&&Array.isArray(it.pts)){const pa=document.createElementNS(SVGN,'path');pa.setAttribute('d',pathD(pairs(it.pts)));pa.setAttribute('fill','none');pa.setAttribute('stroke',cOk(it.c));pa.setAttribute('stroke-width',3.5);pa.setAttribute('stroke-linecap','round');pa.setAttribute('stroke-linejoin','round');svg.appendChild(pa)}
     else if(it.t==='note'){const d=document.createElement('div');d.className='nt';d.dataset.k=k;d.textContent=String(it.text||'');d.style.left=Math.min(96,num(it.x)/10)+'%';d.style.top=(num(it.y)/H*100)+'%';w.appendChild(d)}
   });
+  const C=m.chart;if(C&&num(C.pg)===i){const g=(tag,at)=>{const e=document.createElementNS(SVGN,tag);for(const k in at)e.setAttribute(k,at[k]);e.setAttribute('vector-effect','non-scaling-stroke');svg.appendChild(e);return e};
+    const R=Math.max(1,num(C.rows)),rh=num(C.h)/R,cols=num(C.cols);
+    if(R<=200)for(let k=1;k<R;k++)g('line',{x1:C.x,x2:num(C.x)+num(C.w),y1:num(C.y)+k*rh,y2:num(C.y)+k*rh,stroke:'#7a6553','stroke-opacity':.35,'stroke-width':1});
+    if(cols>0&&cols<=200)for(let k=1;k<cols;k++){const xx=num(C.x)+k*num(C.w)/cols;g('line',{x1:xx,x2:xx,y1:C.y,y2:num(C.y)+num(C.h),stroke:'#7a6553','stroke-opacity':.25,'stroke-width':1})}
+    g('rect',{x:C.x,y:C.y,width:C.w,height:C.h,fill:'none',stroke:'#5b5047','stroke-width':2});
+    const row=Math.min(R,Math.max(1,num(C.row)||1)),by=num(C.y)+num(C.h)-row*rh;g('rect',{class:'chband',x:C.x,y:by,width:C.w,height:rh,fill:'rgba(122,101,83,.3)',stroke:'#3b322b','stroke-width':2.5});
+    if(cols>0){const cw=num(C.w)/cols,st=Math.min(cols,Math.max(1,num(C.st)||1)),cx=num(C.x)+colOf(C,row,st)*cw;g('rect',{x:cx,y:C.y,width:cw,height:C.h,fill:'rgba(122,101,83,.16)',stroke:'#7a6553','stroke-width':1.5});g('rect',{x:cx,y:by,width:cw,height:rh,fill:'rgba(255,214,0,.35)',stroke:'#3b322b','stroke-width':3.5})}}
   w.insertBefore(svg,w.children[1]||null);
   if(m.row&&num(m.row.pg)===i){const r=document.createElement('div');r.className='rm';r.style.top=(num(m.row.y)/H*100)+'%';r.style.height=(rowH(m.row)/H*100)+'%';r.setAttribute('aria-label','Row marker');w.appendChild(r)}
 }
@@ -658,10 +711,11 @@ $('#pvBody').addEventListener('pointerdown',e=>{
   const [x,y]=ptOf(e,w),i=+w.dataset.pg;
   if(pvTool==='erase'){const k=hit(m,i,x,y);if(k>=0){snap();m.items.splice(k,1);commit()}return}
   if(pvTool==='note'){pvNoteAt={pg:i,x,y};openNote(-1);return}
-  if(pvTool!=='hl'&&pvTool!=='pen')return;
+  if(pvTool!=='hl'&&pvTool!=='pen'&&pvTool!=='chart')return;
   e.preventDefault();try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}
-  const el=document.createElementNS(SVGN,pvTool==='hl'?'rect':'path');const svg=w.querySelector('svg.mk');
-  if(pvTool==='hl'){el.setAttribute('fill',pvColor);el.setAttribute('fill-opacity','.4');el.setAttribute('rx',3)}else{el.setAttribute('fill','none');el.setAttribute('stroke',pvColor);el.setAttribute('stroke-width',3.5);el.setAttribute('stroke-linecap','round')}
+  const el=document.createElementNS(SVGN,pvTool==='pen'?'path':'rect');const svg=w.querySelector('svg.mk');
+  if(pvTool==='chart'){el.setAttribute('fill','rgba(122,101,83,.12)');el.setAttribute('stroke','#5b5047');el.setAttribute('stroke-width','2');el.setAttribute('stroke-dasharray','6 4');el.setAttribute('vector-effect','non-scaling-stroke')}
+  else if(pvTool==='hl'){el.setAttribute('fill',pvColor);el.setAttribute('fill-opacity','.4');el.setAttribute('rx',3)}else{el.setAttribute('fill','none');el.setAttribute('stroke',pvColor);el.setAttribute('stroke-width',3.5);el.setAttribute('stroke-linecap','round')}
   svg.appendChild(el);pvDraw={t:pvTool,w,i,el,s:[x,y],p:[[x,y]]};pvMove(e);
 });
 function pvMove(e){
@@ -672,6 +726,7 @@ function pvMove(e){
   if(pvDraw.t==='row'){const m=marks();const pgs=[...document.querySelectorAll('#pvBody .pgw')];const w=pgs.find(w=>{const r=w.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom});if(!w||!m.row)return;
     const [,y]=ptOf(e,w);const RH=rowH(m.row),H=+w.dataset.h,ny={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(H-RH,y-RH/2))),h:RH};if(ny.pg!==m.row.pg||Math.abs(ny.y-m.row.y)>=1){m.row=ny;pvDraw.moved=true;const el=pvDraw.el;if(el.parentNode!==w)w.appendChild(el);el.style.top=(ny.y/H*100)+'%';el.style.height=(RH/H*100)+'%'}return}
   const [x,y]=ptOf(e,pvDraw.w);
+  if(pvDraw.t==='chart'){const r=pvDraw.r={x:Math.min(pvDraw.s[0],x),y:Math.min(pvDraw.s[1],y),w:Math.abs(x-pvDraw.s[0]),h:Math.abs(y-pvDraw.s[1])};['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]));return}
   if(pvDraw.t==='hl'){const x0=Math.min(pvDraw.s[0],x),x1=Math.max(pvDraw.s[0],x),yc=(pvDraw.s[1]+y)/2,hh=Math.max(24,Math.abs(y-pvDraw.s[1]));pvDraw.r={x:x0,y:Math.round(yc-hh/2),w:Math.max(4,x1-x0),h:Math.round(hh)};const r=pvDraw.r;['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]))}
   else{const L=pvDraw.p[pvDraw.p.length-1];if(Math.hypot(L[0]-x,L[1]-y)>=2&&pvDraw.p.length<600){pvDraw.p.push([x,y]);pvDraw.el.setAttribute('d',pathD(pvDraw.p))}}
 }
@@ -679,6 +734,7 @@ $('#pvBody').addEventListener('pointermove',e=>{if(pvDraw&&pvDraw.touch)return;p
 function pvEnd(){
   const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();
   if(d.t==='row'){if(d.moved)commit();else pvUndo.pop();return}
+  if(d.t==='chart'){d.el.remove();if(d.r&&d.r.w>15&&d.r.h>15){pendChart={pg:d.i,...d.r};openChartForm(true)}return}
   if(d.t==='hl'&&d.r&&d.r.w>6){snap();m.items.push({t:'hl',pg:d.i,c:pvColor,...d.r})}
   else if(d.t==='pen'&&d.p.length>1){snap();m.items.push({t:'pen',pg:d.i,c:pvColor,pts:d.p.flat()})}
   commit();
@@ -692,7 +748,11 @@ function rowStep(dir){const m=marks();if(!m||!m.row||!pdfDoc)return;snap();
   if(y>H-RH&&pg<pdfDoc.numPages){pg++;y=0}else if(y<0&&pg>1){pg--;y=+(pw(pg)?.dataset.h||1000)-RH}
   const H2=+(pw(pg)?.dataset.h||1000);m.row={pg,y:Math.round(Math.max(0,Math.min(y,H2-RH))),h:RH};commit();
   const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}}
-$('#pvBody').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)rowStep(+b.dataset.rm)});
+$('#pvBody').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){rowStep(+b.dataset.rm);return}
+  if(pvTool!=='scroll'||e.target.closest('.nt,.rm'))return;const m=marks(),c=m&&m.chart,w=e.target.closest('.pgw');if(!c||!w||+w.dataset.pg!==num(c.pg))return;
+  const [x,y]=ptOf(e,w);if(x<c.x||x>c.x+c.w||y<c.y||y>c.y+c.h)return;const R=Math.max(1,num(c.rows)),r=Math.min(R,Math.max(1,R-Math.floor((y-c.y)/(c.h/R))));
+  const n=num(c.cols);let st=1;if(n){const col=Math.min(n-1,Math.max(0,Math.floor((x-c.x)/(c.w/n))));st=rtl(c,r)?n-col:col+1}
+  snap();m.chart={...c,row:r,st};commit()});
 let pvNoteK=-1;
 function openNote(k){pvNoteK=k;const m=marks();$('#pvNoteT').value=k>=0?String(m.items[k]?.text||''):'';$('#pvNoteD').hidden=k<0;$('#pvNote').hidden=false;$('#pvNoteT').focus()}
 $('#pvNote').addEventListener('submit',e=>{e.preventDefault();const t=$('#pvNoteT').value.trim().slice(0,300),m=marks();$('#pvNote').hidden=true;if(!m)return;
