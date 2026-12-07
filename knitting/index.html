@@ -98,6 +98,10 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .cbl li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .cbl li[aria-selected=true],.cbl li:hover{background:var(--blush)}
 .full{grid-column:1/-1}
+.yrow{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.yrow h4{grid-column:1/-1;margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.yrow h4 button{min-height:36px;font-size:14px}
+dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .dlgacts{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
 .primary{background:var(--berry);color:#fff;border-color:var(--berry);font-weight:800}
 #lb img{display:block;max-width:100%;max-height:70dvh;margin:auto}
@@ -194,6 +198,8 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <label><span id="needleL">Needle size</span><span class="cb"><input id="f-needle" role="combobox" aria-expanded="false" aria-controls="lst-needle" aria-autocomplete="list" placeholder="4.5 mm (US 7)" maxlength="80" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show sizes">▾</button><ul class="cbl" id="lst-needle" role="listbox" hidden></ul></span></label>
   <label>Yards needed<input id="f-yards" type="number" min="0" inputmode="numeric"></label>
   <label>Skeins<input id="f-skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>
+  <div id="moreY" style="display:contents"></div>
+  <button type="button" id="addY" class="full" style="justify-self:start">+ Add another yarn</button>
   <label>Current row<input id="f-rows" type="number" min="0" inputmode="numeric"></label>
   <label>Total rows (optional)<input id="f-rowsTotal" type="number" min="0" inputmode="numeric"></label>
   <label class="full">Ravelry link<input id="f-ravelryUrl" type="url" placeholder="https://www.ravelry.com/projects/…"></label>
@@ -257,12 +263,12 @@ function remove(p){
 function sorted(list){return [...list].sort((a,b)=>(ORDER[a.status]??9)-(ORDER[b.status]??9)||num(b.updated)-num(a.updated))}
 function visible(){
   const t=q.trim().toLowerCase();
-  return sorted(shown()).filter(p=>(craftF==='all'||craft(p)===craftF)&&(filter==='all'||p.status===filter||(filter==='active'&&p.status==='paused'))&&(!t||[p.name,p.pattern,p.yarnBrand,p.colorway,p.notes].join(' ').toLowerCase().includes(t)));
+  return sorted(shown()).filter(p=>(craftF==='all'||craft(p)===craftF)&&(filter==='all'||p.status===filter||(filter==='active'&&p.status==='paused'))&&(!t||[p.name,p.pattern,p.yarnBrand,p.colorway,...moreY(p).flatMap(y=>[y.brand,y.colorway]),p.notes].join(' ').toLowerCase().includes(t)));
 }
 function renderFigs(){
   const L=shown(),yr=String(new Date().getFullYear());
   const on=L.filter(p=>p.status==='active').length,fin=L.filter(p=>p.status==='done'&&(p.finish||'').startsWith(yr));
-  const yards=fin.reduce((s,p)=>s+num(p.yards),0);
+  const yards=fin.reduce((s,p)=>s+num(p.yards)+moreY(p).reduce((a,y)=>a+num(y.yards),0),0);
   $('#figs').innerHTML=`<div><b>${on}</b><span>in progress</span></div><div><b>${fin.length}</b><span>finished in ${yr}</span></div><div><b>${yards.toLocaleString()}</b><span>yards used in ${yr}</span></div>`;
 }
 function renderList(){
@@ -287,13 +293,16 @@ function renderDetail(){
   xcRestore(keep);
   const dd=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   const yarn=[p.yarnBrand,p.colorway].filter(Boolean).join(', ');
+  const MY=moreY(p),yAmt=(yd,sk)=>[num(yd)?num(yd).toLocaleString()+' yd':'',num(sk)?num(sk)+(num(sk)===1?' skein':' skeins'):''].filter(Boolean).join(', ');
+  const yLine=(b,c,w,yd,sk)=>{const head=[b,c].filter(Boolean).join(', ')||'Yarn',rest=[w,yAmt(yd,sk)].filter(Boolean).join(', ');return `<span class="yl">${esc(head)}${rest?'<br><span class="lbl">'+esc(rest)+'</span>':''}</span>`};
+  const yAll=MY.length?`<div class="full"><dt>Yarns</dt><dd>${[yLine(p.yarnBrand,p.colorway,p.weight,p.yards,p.skeins),...MY.map(y=>yLine(y.brand,y.colorway,y.weight,y.yards,y.skeins))].join('')}</dd></div>${(t=>t?`<div><dt>Total yarn</dt><dd>${esc(t.toLocaleString())} yd</dd></div>`:'')(num(p.yards)+MY.reduce((a,y)=>a+num(y.yards),0))}`:'';
   const amt=[num(p.yards)?num(p.yards).toLocaleString()+' yd':'',num(p.skeins)?num(p.skeins)+(num(p.skeins)===1?' skein':' skeins'):''].filter(Boolean).join(', ');
   const pats=(Array.isArray(p.patterns)?p.patterns:[]).filter(x=>x&&typeof x.id==='string'&&/^[\w.~:@+-]+$/.test(x.id));
   const photos=(p.photos||[]).filter(id=>typeof id==='string'&&/^[\w.~:@+-]+$/.test(id));
   const ri=rImg(p.ravImg)||(p.ravelryId&&rav?rImg([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)?.img):'');
   $('#dbody').innerHTML=`<div style="margin:22px 0"><h3>Pattern</h3><div class="pats">${pats.map(x=>`<div class="pat"><span>${esc(x.name||'Pattern PDF')}</span><button class="primary" data-pdf="${esc(x.id)}">View pattern</button><button data-pdfdel="${esc(x.id)}" aria-label="Remove pattern">Remove</button></div>`).join('')}
    ${p.sample?'<span class="lbl">Add your own project to attach a pattern.</span>':assets?'<button data-act="pdf" style="justify-self:start">+ Attach pattern PDF</button>':(pats.length?'':'<span class="lbl">Pattern uploads are not available in this view.</span>')}</div></div>
-   <dl>${dd('Yarn',yarn)}${dd('Suggested yarn',p.suggestedYarn||(p.ravelryId&&rav?([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)||{}).suggested:''))}${dd('Weight',p.weight)}${dd('Amount',amt)}${dd(craft(p)==='crochet'?'Hook':'Needles',p.needle)}${dd('Started',fmtDate(p.start))}${dd('Finished',fmtDate(p.finish))}</dl>
+   <dl>${MY.length?yAll:dd('Yarn',yarn)}${dd('Suggested yarn',p.suggestedYarn||(p.ravelryId&&rav?([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)||{}).suggested:''))}${MY.length?'':dd('Weight',p.weight)}${MY.length?'':dd('Amount',amt)}${dd(craft(p)==='crochet'?'Hook':'Needles',p.needle)}${dd('Started',fmtDate(p.start))}${dd('Finished',fmtDate(p.finish))}</dl>
    ${(h=>h?`<div style="margin-top:22px" class="yd"><h3>Yarn substitutes</h3>${h}</div>`:'')(yarnHelp(p.ravelryId&&rav?[...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId):null,p.weight,p.yards))}
    <div style="margin-top:22px"><h3>Notes</h3><p class="notes">${p.notes?esc(p.notes):'<span class="lbl">No notes yet. Use Edit to add some.</span>'}</p></div>
    <div style="margin-top:22px"><h3>Photos</h3><div class="pics">${ri?`<button data-rimg="${esc(ri)}" aria-label="Open Ravelry photo"><img src="${esc(ri)}" alt="Pattern photo from Ravelry" loading="lazy"></button>`:''}${photos.map(id=>{loadPhoto(id);const src=photoSrc(id);return `<button data-photo="${esc(id)}" aria-label="Open photo">${src?`<img src="${esc(src)}" alt="Project photo" loading="lazy">`:'<span class="lbl">Loading…</span>'}</button>`}).join('')}
@@ -403,16 +412,29 @@ function bump(d){
 }
 const F=['ravelryUrl','name','craft','pattern','patternUrl','status','color','start','finish','yarnBrand','colorway','weight','needle','yards','skeins','rows','rowsTotal','notes'];
 const NUMS=['yards','skeins','rows','rowsTotal'];
+let yN=0;
+function yRow(y){
+  const n=++yN,r=document.createElement('div');r.className='yrow';
+  r.innerHTML=`<h4><span class="yt"></span><button type="button" data-yrm>Remove</button></h4><label>Yarn brand<input data-k="brand" maxlength="120"></label><label>Colorway<input data-k="colorway" maxlength="120"></label><label>Yarn weight<span class="cb"><input data-k="weight" role="combobox" aria-expanded="false" aria-controls="lst-yw${n}" aria-autocomplete="list" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-yw${n}" role="listbox" hidden></ul></span></label><label>Yards<input data-k="yards" type="number" min="0" inputmode="numeric"></label><label>Skeins<input data-k="skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>`;
+  for(const k of ['brand','colorway','weight','yards','skeins'])r.querySelector(`[data-k="${k}"]`).value=y&&y[k]?y[k]:'';
+  $('#moreY').appendChild(r);combo(r.querySelector('[data-k="weight"]'),()=>WEIGHTS);yTitles();return r;
+}
+function yTitles(){[...$('#moreY').children].forEach((r,i)=>r.querySelector('.yt').textContent='Yarn '+(i+2))}
+const moreY=p=>(Array.isArray(p&&p.moreYarns)?p.moreYarns:[]).filter(y=>y&&typeof y==='object');
+$('#addY').onclick=()=>{const r=yRow(null);r.querySelector('[data-k="brand"]').focus()};
+$('#moreY').addEventListener('click',e=>{const b=e.target.closest('[data-yrm]');if(b){b.closest('.yrow').remove();yTitles()}});
 function openForm(p){
   editId=p?p.id:null;$('#dlgT').textContent=p?'Edit project':'New project';
   const d=p?{...p,craft:craft(p)}:{craft:'knit',status:'active',start:today(),color:'#8a7562',rows:0};
   for(const k of F){const el=$('#f-'+k);el.value=k==='color'?hex(d.color):(d[k]??'')}
+  $('#moreY').innerHTML='';moreY(d).forEach(yRow);
   $('#f-photo').value='';$('#f-photoL').hidden=!canPhoto();setNeedle();$('#dlg').showModal();$('#f-name').focus();
 }
 $('#frm').addEventListener('submit',e=>{
   e.preventDefault();
   const v={};for(const k of F){const x=$('#f-'+k).value;v[k]=NUMS.includes(k)?num(x):x.trim()}
   if(!v.name){$('#f-name').focus();return}
+  v.moreYarns=[...$('#moreY').children].map(r=>{const g=k=>r.querySelector(`[data-k="${k}"]`).value.trim();return{brand:g('brand').slice(0,120),colorway:g('colorway').slice(0,120),weight:g('weight').slice(0,60),yards:num(g('yards')),skeins:num(g('skeins'))}}).filter(y=>y.brand||y.colorway||y.weight||y.yards||y.skeins);
   if(v.status==='done'&&!v.finish)v.finish=today();
   let p=editId&&shown().find(x=>x.id===editId);
   if(p){Object.assign(p,v)}else{p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),progress:0,photos:[],...v};items.push(p)}
