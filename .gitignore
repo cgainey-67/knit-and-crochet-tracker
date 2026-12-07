@@ -1,0 +1,5 @@
+rav/raw/
+rav/newimgs.json
+rav/token*.json
+rav/pdfs/
+__pycache__/
