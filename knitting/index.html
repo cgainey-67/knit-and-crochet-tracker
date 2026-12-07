@@ -192,7 +192,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <label>Yarn colour<input id="f-color" type="color" value="#8a7562"></label>
   <label>Start date<input id="f-start" type="date"></label>
   <label>Finish date<input id="f-finish" type="date"></label>
-  <label>Yarn brand<input id="f-yarnBrand" maxlength="120"></label>
+  <label>Yarn<span class="cb"><input id="f-yarnBrand" role="combobox" aria-expanded="false" aria-controls="lst-brand" aria-autocomplete="list" placeholder="Type to search yarns" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show matching yarns">▾</button><ul class="cbl" id="lst-brand" role="listbox" hidden></ul></span></label>
   <label>Colorway<input id="f-colorway" maxlength="120"></label>
   <label>Yarn weight<span class="cb"><input id="f-weight" role="combobox" aria-expanded="false" aria-controls="lst-weight" aria-autocomplete="list" placeholder="Worsted" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-weight" role="listbox" hidden></ul></span></label>
   <label><span id="needleL">Needle size</span><span class="cb"><input id="f-needle" role="combobox" aria-expanded="false" aria-controls="lst-needle" aria-autocomplete="list" placeholder="4.5 mm (US 7)" maxlength="80" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show sizes">▾</button><ul class="cbl" id="lst-needle" role="listbox" hidden></ul></span></label>
@@ -415,9 +415,9 @@ const NUMS=['yards','skeins','rows','rowsTotal'];
 let yN=0;
 function yRow(y){
   const n=++yN,r=document.createElement('div');r.className='yrow';
-  r.innerHTML=`<h4><span class="yt"></span><button type="button" data-yrm>Remove</button></h4><label>Yarn brand<input data-k="brand" maxlength="120"></label><label>Colorway<input data-k="colorway" maxlength="120"></label><label>Yarn weight<span class="cb"><input data-k="weight" role="combobox" aria-expanded="false" aria-controls="lst-yw${n}" aria-autocomplete="list" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-yw${n}" role="listbox" hidden></ul></span></label><label>Yards<input data-k="yards" type="number" min="0" inputmode="numeric"></label><label>Skeins<input data-k="skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>`;
+  r.innerHTML=`<h4><span class="yt"></span><button type="button" data-yrm>Remove</button></h4><label>Yarn<span class="cb"><input data-k="brand" role="combobox" aria-expanded="false" aria-controls="lst-yb${n}" aria-autocomplete="list" placeholder="Type to search yarns" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show matching yarns">▾</button><ul class="cbl" id="lst-yb${n}" role="listbox" hidden></ul></span></label><label>Colorway<input data-k="colorway" maxlength="120"></label><label>Yarn weight<span class="cb"><input data-k="weight" role="combobox" aria-expanded="false" aria-controls="lst-yw${n}" aria-autocomplete="list" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-yw${n}" role="listbox" hidden></ul></span></label><label>Yards<input data-k="yards" type="number" min="0" inputmode="numeric"></label><label>Skeins<input data-k="skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>`;
   for(const k of ['brand','colorway','weight','yards','skeins'])r.querySelector(`[data-k="${k}"]`).value=y&&y[k]?y[k]:'';
-  $('#moreY').appendChild(r);combo(r.querySelector('[data-k="weight"]'),()=>WEIGHTS);yTitles();return r;
+  $('#moreY').appendChild(r);combo(r.querySelector('[data-k="weight"]'),()=>WEIGHTS);yarnCombo(r.querySelector('[data-k="brand"]'),r.querySelector('[data-k="weight"]'));yTitles();return r;
 }
 function yTitles(){[...$('#moreY').children].forEach((r,i)=>r.querySelector('.yt').textContent='Yarn '+(i+2))}
 const moreY=p=>(Array.isArray(p&&p.moreYarns)?p.moreYarns:[]).filter(y=>y&&typeof y==='object');
@@ -446,13 +446,13 @@ const HOOKS=['2.25 mm (B-1)','2.75 mm (C-2)','3.25 mm (D-3)','3.5 mm (E-4)','3.7
 function setNeedle(){const c=$('#f-craft').value==='crochet';$('#needleL').textContent=c?'Hook size':'Needle size';$('#f-needle').placeholder=c?'5 mm (H-8)':'4.5 mm (US 7)'}
 $('#f-craft').addEventListener('change',setNeedle);
 const WEIGHTS=['Thread','Cobweb','Lace','Light Fingering','Fingering','Sport','DK','Worsted','Aran','Bulky','Super Bulky','Jumbo'];
-function combo(inp,getOpts){
+function combo(inp,getOpts,o={}){
   const box=inp.parentElement,ul=box.querySelector('.cbl'),btn=box.querySelector('.cbb');let act=-1,shown=[];
   const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false');act=-1};
-  const open=all=>{const t=inp.value.trim().toLowerCase();shown=getOpts().filter(o=>all||!t||o.toLowerCase().startsWith(t)||o.toLowerCase().split(/[\s()\/-]+/).some(w=>w&&w.startsWith(t)));if(!shown.length){close();return}
+  const open=all=>{const t=inp.value.trim().toLowerCase();if(o.min&&!all&&t.length<o.min){close();return}const ws=t.split(/\s+/).filter(Boolean);shown=getOpts().filter(x=>{if(all&&!o.min||!t)return true;const L=x.toLowerCase(),W=L.split(/[\s()\/®-]+/);return L.startsWith(t)||ws.every(q=>W.some(w=>w&&w.startsWith(q)))});if(o.max)shown=shown.slice(0,o.max);if(!shown.length){close();return}
     ul.innerHTML=shown.map((o,i)=>`<li role="option" id="${ul.id}-${i}" aria-selected="${o===inp.value}">${esc(o)}</li>`).join('');ul.hidden=false;inp.setAttribute('aria-expanded','true');act=shown.indexOf(inp.value);
     const sel=ul.querySelector('[aria-selected=true]');if(sel)sel.scrollIntoView({block:'nearest'})};
-  const pick=i=>{inp.value=shown[i];close();inp.focus()};
+  const pick=i=>{inp.value=shown[i];close();if(o.onPick)o.onPick(shown[i]);inp.focus()};
   btn.addEventListener('pointerdown',e=>e.preventDefault());
   btn.addEventListener('click',()=>{if(ul.hidden){open(true);inp.focus()}else close()});
   inp.addEventListener('input',()=>open(false));
@@ -467,6 +467,16 @@ function combo(inp,getOpts){
 }
 combo($('#f-needle'),()=>$('#f-craft').value==='crochet'?HOOKS:NEEDLES);
 combo($('#f-weight'),()=>WEIGHTS);
+let yCache=null,yKey='';const YMAP=new Map();
+function yarnOpts(){
+  const key=(rav?Object.keys(rav.yarns||{}).length:0)+':'+items.length;if(yCache&&key===yKey)return yCache;
+  YMAP.clear();const add=(label,w)=>{label=String(label||'').replace(/\s+/g,' ').trim();if(!label)return;const opt=label+(w?' ('+w+')':'');if(!YMAP.has(opt))YMAP.set(opt,{label,w:String(w||'')})};
+  for(const p of items){if(p.sample)continue;add(p.yarnBrand,p.weight);for(const y of moreY(p))add(y.brand,y.weight)}
+  for(const y of Object.values((rav&&rav.yarns)||{})){if(!y||typeof y!=='object')continue;const c=String(y.c||'').replace(/®|™/g,'').trim(),n=String(y.n||'').trim();add(n.toLowerCase().startsWith(c.toLowerCase())?n:[c,n].filter(Boolean).join(' '),y.w)}
+  yKey=key;yCache=[...YMAP.keys()].sort((a,b)=>a.localeCompare(b));return yCache;
+}
+function yarnCombo(inp,wInp){combo(inp,yarnOpts,{min:2,max:40,onPick:v=>{const y=YMAP.get(v);if(!y)return;inp.value=y.label;if(y.w)wInp.value=y.w}})}
+yarnCombo($('#f-yarnBrand'),$('#f-weight'));
 $('#craftF').addEventListener('change',e=>{craftF=e.target.value;ravN=24;render()});
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#newBtn').onclick=()=>openForm(null);
