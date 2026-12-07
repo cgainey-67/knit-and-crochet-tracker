@@ -779,8 +779,8 @@ $('#pvBody').addEventListener('touchstart',e=>{if(e.target.closest('[data-rm]'))
 $('#pvBody').addEventListener('touchmove',e=>{if(!pvDraw||!pvDraw.touch)return;e.preventDefault();const t=e.touches[0];if(t)pvMove({clientX:t.clientX,clientY:t.clientY})},{passive:false});
 $('#pvBody').addEventListener('touchend',e=>{if(pvDraw&&pvDraw.touch)pvEnd()});$('#pvBody').addEventListener('touchcancel',e=>{if(pvDraw&&pvDraw.touch)pvEnd()});
 const pvPEnd=()=>{if(pvDraw&&pvDraw.touch)return;pvEnd()};$('#pvBody').addEventListener('pointerup',pvPEnd);$('#pvBody').addEventListener('pointercancel',pvPEnd);
-function nsOf(m){const X=rX(m.row),c=colOk(m.col||{x:500-CW/2});return num(m.ns)>0?Math.round(num(m.ns)):Math.max(1,Math.round((X.x1-X.x0)/c.w))}
-function nrOf(m){const c=m.col&&colOk(m.col);if(!c||c.y1==null)return 0;return num(m.nr)>0?Math.round(num(m.nr)):Math.max(1,Math.round((c.y1-c.y0)/rowH(m.row)))}
+function nsOf(m){const X=rX(m.row),c=colOk(m.col||{x:500-CW/2});if(num(m.ns)>0)return Math.round(num(m.ns));const g0=Math.max(1,Math.round((X.x1-X.x0)/c.w));return autoCountX(m,g0)||g0}
+function nrOf(m){const c=m.col&&colOk(m.col);if(!c||c.y1==null)return 0;if(num(m.nr)>0)return Math.round(num(m.nr));const g0=Math.max(1,Math.round((c.y1-c.y0)/rowH(m.row)));return autoCountY(m,g0)||g0}
 const gridCache=new Map();
 function pageCanvas(pg){return document.querySelector(`#pvBody .pgw[data-pg="${num(pg)}"] canvas`)}
 function lineProfile(cv,vert,a0,a1,b0,b1){a0=Math.max(0,Math.floor(a0));b0=Math.max(0,Math.floor(b0));a1=Math.min(vert?cv.width:cv.height,Math.ceil(a1));b1=Math.min(vert?cv.height:cv.width,Math.ceil(b1));
@@ -804,6 +804,20 @@ function cellsY(m){const c=m.col&&colOk(m.col);if(!c||c.y1==null)return null;con
   const cv=pageCanvas(m.row.pg);if(!cv||!cv.width)return u;const f=cv.width/1000,X=rX(m.row),key=['y',m.row.pg,cv.width,c.y0,c.y1,n,X.x0,X.x1].join();
   if(gridCache.has(key))return gridCache.get(key);const rh=(c.y1-c.y0)/n*f;
   const L=trackLines(lineProfile(cv,false,c.y0*f-rh,c.y1*f+rh,X.x0*f,X.x1*f),c.y0*f,c.y1*f,n);if(!L)return u;const out=L.map(v=>v/f);gridCache.set(key,out);return out}
+function countLines(pr,start,end,g0){if(!pr)return null;const P=pr.P,off=pr.off,N=P.length,cw0=(end-start)/Math.max(1,g0),r=Math.max(2,Math.round(Math.min(cw0,40)*0.3)),S=new Float64Array(N+1);for(let i=0;i<N;i++)S[i+1]=S[i]+P[i];
+  const Q=new Float64Array(N);for(let i=0;i<N;i++){const lo=Math.max(0,i-r),hi=Math.min(N,i+r+1);Q[i]=P[i]-(S[hi]-S[lo])/(hi-lo)}
+  const srt=[...Q].filter(v=>v>0).sort((a,b)=>a-b);if(srt.length<4)return null;const thr=0.3*srt[Math.floor(srt.length*0.98)];
+  let pk=[];for(let i=1;i<N-1;i++)if(Q[i]>thr&&Q[i]>=Q[i-1]&&Q[i]>Q[i+1]){const x=i+off;if(pk.length&&x-pk[pk.length-1].x<3){if(Q[i]>pk[pk.length-1].q)pk[pk.length-1]={x,q:Q[i]}}else pk.push({x,q:Q[i]})}
+  const inside=pk.filter(p=>p.x>=start&&p.x<=end).map(p=>p.x);if(inside.length<3)return null;const df=[];for(let i=1;i<inside.length;i++)df.push(inside[i]-inside[i-1]);const sd=[...df].sort((a,b)=>a-b),md=sd[Math.floor(sd.length/2)];
+  if(md<3||df.filter(d=>d<md*0.6||d>md*1.6).length>df.length*0.25)return null;const reg=df.filter(d=>d>=md*0.6&&d<=md*1.6),sp=reg.reduce((a,b)=>a+b,0)/reg.length;
+  const lines=pk.filter(p=>p.x>=start-sp*0.9&&p.x<=end+sp*0.9).length,n=lines-1;return n>=1&&Math.abs(n-(end-start)/sp)<=2?n:null}
+const cntCache=new Map();
+function autoCountX(m,g0){const cv=pageCanvas(m.row.pg);if(!cv||!cv.width)return null;const X=rX(m.row),f=cv.width/1000,c=colOk(m.col||{}),h=rowH(m.row),ya=c.y1!=null?c.y0:num(m.row.y)-3*h,yb=c.y1!=null?c.y1:num(m.row.y)+4*h;
+  const key=['x',m.row.pg,cv.width,X.x0,X.x1,Math.round(ya),Math.round(yb)].join();if(cntCache.has(key))return cntCache.get(key);const cw=(X.x1-X.x0)/g0*f;
+  const n=countLines(lineProfile(cv,true,X.x0*f-cw,X.x1*f+cw,ya*f,yb*f),X.x0*f,X.x1*f,g0);if(n)cntCache.set(key,n);return n}
+function autoCountY(m,g0){const cv=pageCanvas(m.row.pg),c=colOk(m.col||{});if(!cv||!cv.width||c.y1==null)return null;const X=rX(m.row),f=cv.width/1000;
+  const key=['y',m.row.pg,cv.width,c.y0,c.y1,X.x0,X.x1].join();if(cntCache.has(key))return cntCache.get(key);const rh=(c.y1-c.y0)/g0*f;
+  const n=countLines(lineProfile(cv,false,c.y0*f-rh,c.y1*f+rh,X.x0*f,X.x1*f),c.y0*f,c.y1*f,g0);if(n)cntCache.set(key,n);return n}
 const cellAt=(B,v)=>{let k=0;while(k<B.length-2&&v>=B[k+1])k++;return k};
 function snapNow(m){const c=colOk(m.col||{x:500-CW/2}),B=cellsX(m),k=cellAt(B,c.x+c.w/2);m.col={...c,x:B[k],w:B[k+1]-B[k],c:bc(m.col&&m.col.c)};
   const BY=cellsY(m);if(BY){const j=cellAt(BY,num(m.row.y)+rowH(m.row)/2);m.row={...m.row,y:BY[j],h:BY[j+1]-BY[j]}}}
