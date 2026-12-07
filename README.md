@@ -1,6 +1,6 @@
-# Knit and Crochet Tracker
+# Hook & Needle
 
-A single-page tracker for knitting and crochet projects, linked to Ravelry.
+Hook & Needle is a single-page tracker for knitting and crochet projects, linked to Ravelry.
 
 Live app: https://claude.ai/artifact/YWMbE3P5Venh6Sqd2bbpQM
 
