@@ -129,6 +129,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .rm.sel{border-width:6px 0;border-style:dashed}.cm.sel{border-width:0 6px;border-style:dashed}
 .cm::before{content:'';position:absolute;top:0;bottom:0;left:-20px;right:-20px}
 .cm::after{content:'';position:absolute;top:50%;right:-8px;height:40px;width:8px;margin-top:-20px;border-radius:99px;background:#7a6553;pointer-events:none}
+.rm .rh{position:absolute;top:50%;width:8px;height:34px;margin-top:-17px;border-radius:99px;background:#7a6553;pointer-events:none}.rm .rh.l{left:-8px}.rm .rh.r{right:-8px}
 .rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#7a6553;color:#fff;border-color:#7a6553}
 #pvKey{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);padding:6px 8px 8px;display:grid;gap:6px}
 #pvKey[hidden]{display:none}
@@ -599,7 +600,8 @@ async function openPdf(id,name){
 $('#pvX').onclick=()=>{pvJob++;$('#pv').close()};
 $('#pv').addEventListener('close',()=>{wakeOff();pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
 // ---- markup ----
-const rmMode=(rm,cy)=>{const r=rm.getBoundingClientRect(),z=Math.min(10,r.height/4);return cy<r.top+z?'rt':cy>r.bottom-z?'rb':'mv'};
+const rmMode=(rm,cy,cx)=>{const r=rm.getBoundingClientRect(),zx=Math.min(24,r.width/6);if(cx!=null&&cx<r.left+zx)return 'rl';if(cx!=null&&cx>r.right-zx)return 'rr';const z=Math.min(10,r.height/4);return cy<r.top+z?'rt':cy>r.bottom-z?'rb':'mv'};
+const rX=r=>{let a=Math.max(0,Math.min(1000,num(r&&r.x0))),b=r&&r.x1!=null?Math.max(0,Math.min(1000,num(r.x1))):1000;if(b-a<40){a=0;b=1000}return{x0:Math.round(a),x1:Math.round(b)}};
 const CW=40,colW=c=>Math.max(8,Math.min(400,num(c&&c.w)||CW)),colOk=c=>{const w=colW(c);return{x:Math.round(Math.max(0,Math.min(1000-w,num(c&&c.x)))),w}};
 const cmMode=(el,cx)=>{const r=el.getBoundingClientRect(),z=Math.min(10,r.width/4);return cx<r.left+z?'cl':cx>r.right-z?'cr':'mv'};
 const RH=60,rowH=r=>Math.max(20,Math.min(300,num(r&&r.h)||RH));
@@ -615,15 +617,15 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:x.dir==='written'?'written':'chart'}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c),...rX(x.row)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:x.dir==='written'?'written':'chart',knit:x.knit==='round'?'round':'flat',trav:x.trav==='ltr'?'ltr':'rtl',stt:!!x.stt}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   return m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};
 }
 function saveMarks(){
   clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
-  const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
-  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart'}))}catch(e){toast('Could not save your pattern markup.')}
+  const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c),...rX(m.row)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:m.dir==='written'?'written':'chart',knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
@@ -656,18 +658,20 @@ function toolsUI(){
   const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser'],['key','Chart key']];const m=marks();
   $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
    MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&m&&m.row?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('')+
-   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?`<button type="button" data-tool="dir" aria-label="Reading direction">${m.dir==='written'?'Written ↓':'Chart ↑'}</button>`:''}${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
+   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?`<button type="button" data-tool="dir" aria-label="Reading direction">${m.dir==='written'?'Written ↓':'Chart ↑'}</button><button type="button" data-tool="knit" aria-label="Flat or in the round, and which way this row goes">${m.knit==='round'?'Round ←':m.trav==='ltr'?'Flat, this row →':'Flat, this row ←'}</button><button type="button" data-tool="stt" aria-pressed="${!!m.stt}">Stitch taps</button>`:''}${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
   $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','key'].includes(pvTool));keyUI();
 }
 $('#pvTools').addEventListener('click',e=>{
   const c=e.target.closest('[data-col]');if(c&&pvSel){const m=marks();if(m&&m.row){const k=pvSel==='row'?'row':'col',o=k==='row'?m.row:colOk(m.col||{x:500-CW/2}),cur=bc(m[k]&&m[k].c);snap();m[k]={...o,c:cur===c.dataset.col?null:bc(c.dataset.col)};commit()}return}
   if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
-  if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);commit()}return}
+  if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);pvMsg('');commit()}return}
+  if(t==='knit'){snap();if(m.knit==='round'){m.knit='flat';m.trav='rtl'}else if(m.trav!=='ltr'){m.trav='ltr'}else{m.knit='round';m.trav='rtl'}commit();pvMsg(m.knit==='round'?'In the round: every row goes right to left.':'Flat: rows go back and forth. This row goes '+(m.trav==='ltr'?'left to right.':'right to left.'));return}
+  if(t==='stt'){snap();m.stt=!m.stt;commit();pvMsg(m.stt?'Stitch taps on: tap the lower half for the next stitch, the upper half to go back. Drag the ends of the row bar to fit the chart, so the app knows where each row ends.':'Stitch taps off: taps move whole rows.');return}
   if(t==='dir'){snap();m.dir=m.dir==='written'?'chart':'written';commit();pvMsg(m.dir==='written'?'Written pattern: tapping the lower half of the page moves the marker down to the next row.':'Chart: tapping the lower half of the page moves the marker up to the next row, since charts are read from the bottom.');return}
   if(t==='up'||t==='down'){rowStep(t==='up'?-1:1);return}
   if(t==='left'||t==='right'){if(!m.row)return;const c=colOk(m.col||{x:500-CW/2}),x=Math.round(Math.max(0,Math.min(1000-c.w,c.x+(t==='left'?-c.w:c.w))));if(x===c.x)return;snap();m.col={x,w:c.w,c:bc(m.col&&m.col.c)};commit();return}
-  if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h,c:bc(m.row.c)};commit();return}
+  if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={...rX(m.row),pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h,c:bc(m.row.c)};commit();return}
   if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null;pvMsg('')}else{pvMsg('Tap the lower half of the page for the next row, or the upper half to go back.');m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
     const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w){pvUndo.pop();return}const r=w.getBoundingClientRect();m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))}}
     commit();return}
@@ -685,7 +689,7 @@ function paintPage(w){
     else if(it.t==='note'){const d=document.createElement('div');d.className='nt';d.dataset.k=k;d.textContent=String(it.text||'');d.style.left=Math.min(96,num(it.x)/10)+'%';d.style.top=(num(it.y)/H*100)+'%';w.appendChild(d)}
   });
   w.insertBefore(svg,w.children[1]||null);
-  if(m.row&&num(m.row.pg)===i){const r=document.createElement('div');r.className='rm';r.style.top=(num(m.row.y)/H*100)+'%';r.style.height=(rowH(m.row)/H*100)+'%';r.style.background=tint(bc(m.row.c));if(pvSel==='row')r.classList.add('sel');r.setAttribute('aria-label','Row marker');w.appendChild(r);
+  if(m.row&&num(m.row.pg)===i){const r=document.createElement('div');r.className='rm';{const X=rX(m.row),full=X.x0===0&&X.x1===1000;r.style.right='auto';r.style.left=full?'-6px':(X.x0/10)+'%';r.style.width=full?'calc(100% + 12px)':((X.x1-X.x0)/10)+'%';r.innerHTML='<span class="rh l"></span><span class="rh r"></span>'}r.style.top=(num(m.row.y)/H*100)+'%';r.style.height=(rowH(m.row)/H*100)+'%';r.style.background=tint(bc(m.row.c));if(pvSel==='row')r.classList.add('sel');r.setAttribute('aria-label','Row marker');w.appendChild(r);
     const c=colOk(m.col||{x:500-CW/2}),v=document.createElement('div');v.className='cm';v.style.left=(c.x/10)+'%';v.style.width=(c.w/10)+'%';v.style.background=tint(bc(m.col&&m.col.c));if(pvSel==='col')v.classList.add('sel');v.setAttribute('aria-label','Stitch marker');w.appendChild(v)}
 }
 let pvDraw=null;
@@ -700,11 +704,11 @@ $('#pvBody').addEventListener('pointerdown',e=>{pvTap=null;const m=marks();if(pv
 $('#pvBody').addEventListener('pointermove',e=>{if(pvTap&&e.pointerId===pvTap.id&&Math.hypot(e.clientX-pvTap.x,e.clientY-pvTap.y)>10)pvTap=null},true);
 $('#pvBody').addEventListener('pointercancel',()=>{pvTap=null},true);
 $('#pvBody').addEventListener('pointerup',e=>{const t=pvTap;pvTap=null;if(!t||e.pointerId!==t.id||Date.now()-t.t>600||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)return;const m=marks();if(!m||!m.row||pvTool!=='scroll')return;
-  const r=$('#pvBody').getBoundingClientRect(),kb=$('#pvKey'),bot=kb.hidden?r.bottom:Math.min(r.bottom,kb.getBoundingClientRect().top),next=e.clientY>(r.top+bot)/2;rowStep((m.dir==='written'?1:-1)*(next?1:-1))},true);
+  const r=$('#pvBody').getBoundingClientRect(),kb=$('#pvKey'),bot=kb.hidden?r.bottom:Math.min(r.bottom,kb.getBoundingClientRect().top),next=e.clientY>(r.top+bot)/2;if(m.stt)stitchStep(next?1:-1);else rowStep((m.dir==='written'?1:-1)*(next?1:-1))},true);
 $('#pvBody').addEventListener('pointerdown',e=>{
   const rb=e.target.closest('[data-rm]');if(rb)return;
   const rm=e.target.closest('.rm');const w=e.target.closest('.pgw');const m=marks();if(!w||!m)return;
-  if(rm){if(e.pointerType==='touch')return;snap();pvDraw={t:'row',moved:false,el:rm,mode:rmMode(rm,e.clientY)};try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
+  if(rm){if(e.pointerType==='touch')return;snap();pvDraw={t:'row',moved:false,el:rm,mode:rmMode(rm,e.clientY,e.clientX)};try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
   const cm=e.target.closest('.cm');if(cm){if(e.pointerType==='touch')return;snap();pvDraw={t:'col',moved:false,el:cm,mode:cmMode(cm,e.clientX)};try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
   if(pvSel){pvSel=null;commit()}
   const nt=e.target.closest('.nt');
@@ -725,11 +729,13 @@ function pvMove(e){
   if(pvDraw.t==='col'){const m=marks();if(!m||!m.row)return;const w=pvDraw.el.parentNode;if(!w||!w.dataset)return;const [x]=ptOf(e,w),c=colOk(m.col||{x:500-CW/2});let L=c.x,W=c.w;
     if(pvDraw.mode==='mv'){L=Math.round(Math.max(0,Math.min(1000-W,x-W/2)))}else if(pvDraw.mode==='cr'){W=Math.max(8,Math.min(400,1000-L,Math.round(x-L)))}else{const rt=L+W;L=Math.round(Math.max(0,rt-400,Math.min(rt-8,x)));W=rt-L}
     if(L!==c.x||W!==c.w){m.col={x:L,w:W,c:bc(m.col&&m.col.c)};pvDraw.moved=true;pvDraw.el.style.left=(L/10)+'%';pvDraw.el.style.width=(W/10)+'%'}return}
+  if(pvDraw.t==='row'&&(pvDraw.mode==='rl'||pvDraw.mode==='rr')){const m=marks();if(!m||!m.row)return;const w=pvDraw.el.parentNode;if(!w||!w.dataset)return;const [x]=ptOf(e,w),X=rX(m.row);let a=X.x0,b=X.x1;if(pvDraw.mode==='rl')a=Math.round(Math.max(0,Math.min(b-40,x)));else b=Math.round(Math.max(a+40,Math.min(1000,x)));
+    if(a!==X.x0||b!==X.x1){m.row={...m.row,x0:a,x1:b};pvDraw.moved=true;pvDraw.el.style.left=(a/10)+'%';pvDraw.el.style.width=((b-a)/10)+'%'}return}
   if(pvDraw.t==='row'&&pvDraw.mode!=='mv'){const m=marks();if(!m||!m.row)return;const w=pvDraw.el.parentNode;if(!w||!w.dataset)return;const H=+w.dataset.h,[,y]=ptOf(e,w),r=m.row,h0=rowH(r);let top=num(r.y),h=h0;
     if(pvDraw.mode==='rb'){h=Math.max(20,Math.min(300,H-top,Math.round(y-top)))}else{const bot=top+h0;top=Math.round(Math.max(0,bot-300,Math.min(bot-20,y)));h=bot-top}
-    if(top!==num(r.y)||h!==h0){m.row={pg:num(r.pg),y:top,h,c:bc(r.c)};pvDraw.moved=true;pvDraw.el.style.top=(top/H*100)+'%';pvDraw.el.style.height=(h/H*100)+'%'}return}
+    if(top!==num(r.y)||h!==h0){m.row={...rX(r),pg:num(r.pg),y:top,h,c:bc(r.c)};pvDraw.moved=true;pvDraw.el.style.top=(top/H*100)+'%';pvDraw.el.style.height=(h/H*100)+'%'}return}
   if(pvDraw.t==='row'){const m=marks();const pgs=[...document.querySelectorAll('#pvBody .pgw')];const w=pgs.find(w=>{const r=w.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom});if(!w||!m.row)return;
-    const [,y]=ptOf(e,w);const RH=rowH(m.row),H=+w.dataset.h,ny={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(H-RH,y-RH/2))),h:RH,c:bc(m.row.c)};if(ny.pg!==m.row.pg||Math.abs(ny.y-m.row.y)>=1){m.row=ny;pvDraw.moved=true;const el=pvDraw.el;if(el.parentNode!==w)w.appendChild(el);el.style.top=(ny.y/H*100)+'%';el.style.height=(RH/H*100)+'%'}return}
+    const [,y]=ptOf(e,w);const RH=rowH(m.row),H=+w.dataset.h,ny={...rX(m.row),pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(H-RH,y-RH/2))),h:RH,c:bc(m.row.c)};if(ny.pg!==m.row.pg||Math.abs(ny.y-m.row.y)>=1){m.row=ny;pvDraw.moved=true;const el=pvDraw.el;if(el.parentNode!==w)w.appendChild(el);el.style.top=(ny.y/H*100)+'%';el.style.height=(RH/H*100)+'%'}return}
   const [x,y]=ptOf(e,pvDraw.w);
   if(pvDraw.t==='key'){const r=pvDraw.r={x:Math.min(pvDraw.s[0],x),y:Math.min(pvDraw.s[1],y),w:Math.abs(x-pvDraw.s[0]),h:Math.abs(y-pvDraw.s[1])};['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]));return}
   if(pvDraw.t==='hl'){const x0=Math.min(pvDraw.s[0],x),x1=Math.max(pvDraw.s[0],x),yc=(pvDraw.s[1]+y)/2,hh=Math.max(24,Math.abs(y-pvDraw.s[1]));pvDraw.r={x:x0,y:Math.round(yc-hh/2),w:Math.max(4,x1-x0),h:Math.round(hh)};const r=pvDraw.r;['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]))}
@@ -744,14 +750,19 @@ function pvEnd(){
   else if(d.t==='pen'&&d.p.length>1){snap();m.items.push({t:'pen',pg:d.i,c:pvColor,pts:d.p.flat()})}
   commit();
 }
-$('#pvBody').addEventListener('touchstart',e=>{if(e.target.closest('[data-rm]'))return;const rm=e.target.closest('.rm'),cm=!rm&&e.target.closest('.cm');if(!rm&&!cm)return;e.preventDefault();snap();const t0=e.touches[0];pvDraw=rm?{t:'row',moved:false,el:rm,touch:true,mode:rmMode(rm,t0.clientY)}:{t:'col',moved:false,el:cm,touch:true,mode:cmMode(cm,t0.clientX)}},{passive:false});
+$('#pvBody').addEventListener('touchstart',e=>{if(e.target.closest('[data-rm]'))return;const rm=e.target.closest('.rm'),cm=!rm&&e.target.closest('.cm');if(!rm&&!cm)return;e.preventDefault();snap();const t0=e.touches[0];pvDraw=rm?{t:'row',moved:false,el:rm,touch:true,mode:rmMode(rm,t0.clientY,t0.clientX)}:{t:'col',moved:false,el:cm,touch:true,mode:cmMode(cm,t0.clientX)}},{passive:false});
 $('#pvBody').addEventListener('touchmove',e=>{if(!pvDraw||!pvDraw.touch)return;e.preventDefault();const t=e.touches[0];if(t)pvMove({clientX:t.clientX,clientY:t.clientY})},{passive:false});
 $('#pvBody').addEventListener('touchend',e=>{if(pvDraw&&pvDraw.touch)pvEnd()});$('#pvBody').addEventListener('touchcancel',e=>{if(pvDraw&&pvDraw.touch)pvEnd()});
 const pvPEnd=()=>{if(pvDraw&&pvDraw.touch)return;pvEnd()};$('#pvBody').addEventListener('pointerup',pvPEnd);$('#pvBody').addEventListener('pointercancel',pvPEnd);
-function rowStep(dir){const m=marks();if(!m||!m.row||!pdfDoc)return;snap();
+function stitchStep(d){const m=marks();if(!m||!m.row||!pdfDoc)return;snap();
+  const X=rX(m.row),c=colOk(m.col||{x:500-CW/2}),w=c.w,nextRow=m.dir==='written'?1:-1,flat=m.knit!=='round';let tr=m.trav==='ltr'?'ltr':'rtl',nx=c.x+(tr==='rtl'?-d:d)*w;const ctr=nx+w/2;
+  if(ctr<X.x0||ctr>X.x1){if(d>0){rowStep(nextRow,true);if(flat)tr=tr==='rtl'?'ltr':'rtl';nx=tr==='rtl'?X.x1-w:X.x0}else{rowStep(-nextRow,true);if(flat){tr=tr==='rtl'?'ltr':'rtl';nx=tr==='rtl'?X.x0:X.x1-w}else nx=X.x0}}
+  m.trav=tr;m.col={x:Math.round(Math.max(0,Math.min(1000-w,nx))),w,c:bc(m.col&&m.col.c)};commit();
+  const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}}
+function rowStep(dir,noSnap){const m=marks();if(!m||!m.row||!pdfDoc)return;if(!noSnap)snap();
   const RH=rowH(m.row),pw=n=>document.querySelector(`#pvBody .pgw[data-pg="${n}"]`),H=+(pw(m.row.pg)?.dataset.h||1000);let y=num(m.row.y)+RH*dir,pg=num(m.row.pg);
   if(y>H-RH&&pg<pdfDoc.numPages){pg++;y=0}else if(y<0&&pg>1){pg--;y=+(pw(pg)?.dataset.h||1000)-RH}
-  const H2=+(pw(pg)?.dataset.h||1000);m.row={pg,y:Math.round(Math.max(0,Math.min(y,H2-RH))),h:RH,c:bc(m.row.c)};commit();
+  const H2=+(pw(pg)?.dataset.h||1000);m.row={...rX(m.row),pg,y:Math.round(Math.max(0,Math.min(y,H2-RH))),h:RH,c:bc(m.row.c)};if(!noSnap)commit();
   const el=document.querySelector('#pvBody .rm');if(el){const bt=$('#pvBody').getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<bt.top+40||r.bottom>bt.bottom-40)$('#pvBody').scrollTop+=r.top-(bt.top+bt.height/3)}}
 $('#pvBody').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)rowStep(+b.dataset.rm)});
 let pvNoteK=-1;
