@@ -100,6 +100,7 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .full{grid-column:1/-1}
 .yrow{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px}
 .yrow h4{grid-column:1/-1;margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cwl{font-size:14px;font-weight:700;color:var(--teal);min-height:32px;display:inline-flex;align-items:center}.cwl[hidden]{display:none}
 .yrow h4 button{min-height:36px;font-size:14px}
 dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .dlgacts{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
@@ -193,7 +194,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <label>Start date<input id="f-start" type="date"></label>
   <label>Finish date<input id="f-finish" type="date"></label>
   <label>Yarn<span class="cb"><input id="f-yarnBrand" role="combobox" aria-expanded="false" aria-controls="lst-brand" aria-autocomplete="list" placeholder="Type to search yarns" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show matching yarns">▾</button><ul class="cbl" id="lst-brand" role="listbox" hidden></ul></span></label>
-  <label>Colorway<input id="f-colorway" maxlength="120"></label>
+  <label>Colorway<span class="cb"><input id="f-colorway" role="combobox" aria-expanded="false" aria-controls="lst-cw" aria-autocomplete="list" placeholder="Type to search your colorways" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show colorways">▾</button><ul class="cbl" id="lst-cw" role="listbox" hidden></ul></span><a class="cwl" hidden target="_blank" rel="noopener">See colorways on Ravelry</a></label>
   <label>Yarn weight<span class="cb"><input id="f-weight" role="combobox" aria-expanded="false" aria-controls="lst-weight" aria-autocomplete="list" placeholder="Worsted" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-weight" role="listbox" hidden></ul></span></label>
   <label><span id="needleL">Needle size</span><span class="cb"><input id="f-needle" role="combobox" aria-expanded="false" aria-controls="lst-needle" aria-autocomplete="list" placeholder="4.5 mm (US 7)" maxlength="80" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show sizes">▾</button><ul class="cbl" id="lst-needle" role="listbox" hidden></ul></span></label>
   <label>Yards needed<input id="f-yards" type="number" min="0" inputmode="numeric"></label>
@@ -415,9 +416,9 @@ const NUMS=['yards','skeins','rows','rowsTotal'];
 let yN=0;
 function yRow(y){
   const n=++yN,r=document.createElement('div');r.className='yrow';
-  r.innerHTML=`<h4><span class="yt"></span><button type="button" data-yrm>Remove</button></h4><label>Yarn<span class="cb"><input data-k="brand" role="combobox" aria-expanded="false" aria-controls="lst-yb${n}" aria-autocomplete="list" placeholder="Type to search yarns" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show matching yarns">▾</button><ul class="cbl" id="lst-yb${n}" role="listbox" hidden></ul></span></label><label>Colorway<input data-k="colorway" maxlength="120"></label><label>Yarn weight<span class="cb"><input data-k="weight" role="combobox" aria-expanded="false" aria-controls="lst-yw${n}" aria-autocomplete="list" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-yw${n}" role="listbox" hidden></ul></span></label><label>Yards<input data-k="yards" type="number" min="0" inputmode="numeric"></label><label>Skeins<input data-k="skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>`;
+  r.innerHTML=`<h4><span class="yt"></span><button type="button" data-yrm>Remove</button></h4><label>Yarn<span class="cb"><input data-k="brand" role="combobox" aria-expanded="false" aria-controls="lst-yb${n}" aria-autocomplete="list" placeholder="Type to search yarns" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show matching yarns">▾</button><ul class="cbl" id="lst-yb${n}" role="listbox" hidden></ul></span></label><label>Colorway<span class="cb"><input data-k="colorway" role="combobox" aria-expanded="false" aria-controls="lst-yc${n}" aria-autocomplete="list" placeholder="Type to search your colorways" maxlength="120" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show colorways">▾</button><ul class="cbl" id="lst-yc${n}" role="listbox" hidden></ul></span><a class="cwl" hidden target="_blank" rel="noopener">See colorways on Ravelry</a></label><label>Yarn weight<span class="cb"><input data-k="weight" role="combobox" aria-expanded="false" aria-controls="lst-yw${n}" aria-autocomplete="list" maxlength="60" autocomplete="off"><button type="button" class="cbb" tabindex="-1" aria-label="Show yarn weights">▾</button><ul class="cbl" id="lst-yw${n}" role="listbox" hidden></ul></span></label><label>Yards<input data-k="yards" type="number" min="0" inputmode="numeric"></label><label>Skeins<input data-k="skeins" type="number" min="0" step="0.5" inputmode="decimal"></label>`;
   for(const k of ['brand','colorway','weight','yards','skeins'])r.querySelector(`[data-k="${k}"]`).value=y&&y[k]?y[k]:'';
-  $('#moreY').appendChild(r);combo(r.querySelector('[data-k="weight"]'),()=>WEIGHTS);yarnCombo(r.querySelector('[data-k="brand"]'),r.querySelector('[data-k="weight"]'));yTitles();return r;
+  $('#moreY').appendChild(r);combo(r.querySelector('[data-k="weight"]'),()=>WEIGHTS);yarnCombo(r.querySelector('[data-k="brand"]'),r.querySelector('[data-k="weight"]'),r.querySelector('[data-k="colorway"]'));yTitles();return r;
 }
 function yTitles(){[...$('#moreY').children].forEach((r,i)=>r.querySelector('.yt').textContent='Yarn '+(i+2))}
 const moreY=p=>(Array.isArray(p&&p.moreYarns)?p.moreYarns:[]).filter(y=>y&&typeof y==='object');
@@ -427,7 +428,7 @@ function openForm(p){
   editId=p?p.id:null;$('#dlgT').textContent=p?'Edit project':'New project';
   const d=p?{...p,craft:craft(p)}:{craft:'knit',status:'active',start:today(),color:'#8a7562',rows:0};
   for(const k of F){const el=$('#f-'+k);el.value=k==='color'?hex(d.color):(d[k]??'')}
-  $('#moreY').innerHTML='';moreY(d).forEach(yRow);
+  $('#moreY').innerHTML='';moreY(d).forEach(yRow);cwLink($('#f-yarnBrand'),$('#f-colorway'));
   $('#f-photo').value='';$('#f-photoL').hidden=!canPhoto();setNeedle();$('#dlg').showModal();$('#f-name').focus();
 }
 $('#frm').addEventListener('submit',e=>{
@@ -470,13 +471,26 @@ combo($('#f-weight'),()=>WEIGHTS);
 let yCache=null,yKey='';const YMAP=new Map();
 function yarnOpts(){
   const key=(rav?Object.keys(rav.yarns||{}).length:0)+':'+items.length;if(yCache&&key===yKey)return yCache;
-  YMAP.clear();const add=(label,w)=>{label=String(label||'').replace(/\s+/g,' ').trim();if(!label)return;const opt=label+(w?' ('+w+')':'');if(!YMAP.has(opt))YMAP.set(opt,{label,w:String(w||'')})};
+  YMAP.clear();const add=(label,w,u)=>{label=String(label||'').replace(/\s+/g,' ').trim();if(!label)return;const opt=label+(w?' ('+w+')':'');const ex=YMAP.get(opt);if(!ex)YMAP.set(opt,{label,w:String(w||''),u:u||''});else if(u&&!ex.u)ex.u=u};
   for(const p of items){if(p.sample)continue;add(p.yarnBrand,p.weight);for(const y of moreY(p))add(y.brand,y.weight)}
-  for(const y of Object.values((rav&&rav.yarns)||{})){if(!y||typeof y!=='object')continue;const c=String(y.c||'').replace(/®|™/g,'').trim(),n=String(y.n||'').trim();add(n.toLowerCase().startsWith(c.toLowerCase())?n:[c,n].filter(Boolean).join(' '),y.w)}
+  for(const y of Object.values((rav&&rav.yarns)||{})){if(!y||typeof y!=='object')continue;const c=String(y.c||'').replace(/®|™/g,'').trim(),n=String(y.n||'').trim();add(n.toLowerCase().startsWith(c.toLowerCase())?n:[c,n].filter(Boolean).join(' '),y.w,/^https:\/\/www\.ravelry\.com\/yarns\/library\/[\w-]+$/.test(y.u||'')?y.u:'')}
   yKey=key;yCache=[...YMAP.keys()].sort((a,b)=>a.localeCompare(b));return yCache;
 }
-function yarnCombo(inp,wInp){combo(inp,yarnOpts,{min:2,max:40,onPick:v=>{const y=YMAP.get(v);if(!y)return;inp.value=y.label;if(y.w)wInp.value=y.w}})}
-yarnCombo($('#f-yarnBrand'),$('#f-weight'));
+function yarnUrl(label){yarnOpts();const L=String(label||'').trim().toLowerCase();if(!L)return '';for(const y of YMAP.values())if(y.u&&y.label.toLowerCase()===L)return y.u;return ''}
+function cwLink(inp,cwInp){const a=cwInp.closest('label').querySelector('.cwl'),u=yarnUrl(inp.value);a.hidden=!u;if(u)a.href=u+'/colorways'}
+function myColorways(brand){
+  const b=String(brand||'').trim().toLowerCase(),same=[],other=[];
+  const add=(yb,cw)=>{cw=String(cw||'').trim();if(!cw)return;const L=(String(yb||'').trim().toLowerCase()===b&&b)?same:other;if(!same.includes(cw)&&!L.includes(cw))L.push(cw)};
+  for(const p of items){if(p.sample)continue;add(p.yarnBrand,p.colorway);for(const y of moreY(p))add(y.brand,y.colorway)}
+  return [...same.sort((x,y)=>x.localeCompare(y)),...other.filter(c=>!same.includes(c)).sort((x,y)=>x.localeCompare(y))];
+}
+function yarnCombo(inp,wInp,cwInp){
+  combo(inp,yarnOpts,{min:2,max:40,onPick:v=>{const y=YMAP.get(v);if(!y)return;inp.value=y.label;if(y.w)wInp.value=y.w;cwLink(inp,cwInp)}});
+  inp.addEventListener('input',()=>cwLink(inp,cwInp));
+  combo(cwInp,()=>myColorways(inp.value),{min:1,max:40});
+  cwLink(inp,cwInp);
+}
+yarnCombo($('#f-yarnBrand'),$('#f-weight'),$('#f-colorway'));
 $('#craftF').addEventListener('change',e=>{craftF=e.target.value;ravN=24;render()});
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#newBtn').onclick=()=>openForm(null);
