@@ -130,6 +130,13 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .cm::before{content:'';position:absolute;top:0;bottom:0;left:-20px;right:-20px}
 .cm::after{content:'';position:absolute;top:50%;right:-8px;height:40px;width:8px;margin-top:-20px;border-radius:99px;background:#7a6553;pointer-events:none}
 .rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#7a6553;color:#fff;border-color:#7a6553}
+#pvKey{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);padding:6px 8px 8px;display:grid;gap:6px}
+#pvKey[hidden]{display:none}
+#pvKey .kh{display:flex;gap:6px;align-items:center}#pvKey .kh strong{flex:1;font-size:14px}
+#pvKey .kh button{min-height:34px;padding:0 10px;font-size:13px}
+#pvKey canvas{display:block;margin:0 auto;max-width:100%;background:#fff}
+#pvKey.min canvas{display:none}
+#pvVS{width:100%;font-size:14px;background:var(--blush);border-radius:8px;padding:6px 10px}#pvVS[hidden]{display:none}
 #pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
 #pvNote[hidden]{display:none}
 .pats{display:grid;gap:8px}
@@ -213,7 +220,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div></div><div id="pvBody"></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
 {
@@ -241,7 +248,7 @@ const writing={},queued={},timers={};
 const shown=()=>items.length||mode==='loading'?items:EX;
 const cur=()=>shown().find(p=>p.id===sel)||null;
 const setNote=t=>{$('#note').textContent=t};
-function toast(msg,undo){$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?7000:3500)}
+function toast(msg,undo){const dl=[...document.querySelectorAll('dialog[open]')].pop();const te=$('#toast');if(te.parentNode!==(dl||document.body))(dl||document.body).appendChild(te);$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?7000:3500)}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){toast('Could not save in this browser.')}}
 async function write(p){
   if(p.sample)return;
@@ -569,17 +576,17 @@ async function drawPdf(){
   const job=++pvJob,body=$('#pvBody');if(!pdfDoc)return;
   body.innerHTML='';const W=Math.max(200,body.clientWidth-24),dpr=Math.min(2,window.devicePixelRatio||1);
   if(pdfDoc.img){const im=pdfDoc.img,iw=im.naturalWidth||1,ih=im.naturalHeight||1,sc=W/iw*pvZoom;const c=document.createElement('canvas');c.width=Math.floor(iw*sc*dpr);c.height=Math.floor(ih*sc*dpr);c.style.width=Math.floor(iw*sc)+'px';c.style.height=Math.floor(ih*sc)+'px';c.setAttribute('aria-label','Chart picture');c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);return}
+    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);keyUI();return}
   for(let i=1;i<=pdfDoc.numPages;i++){
     const pg=await pdfDoc.getPage(i);if(job!==pvJob)return;
     const v0=pg.getViewport({scale:1}),sc=W/v0.width*pvZoom,v=pg.getViewport({scale:sc*dpr});
     const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v.width/dpr)+'px';c.style.height=Math.floor(v.height/dpr)+'px';c.setAttribute('aria-label','Page '+i);
     const w=document.createElement('div');w.className='pgw';w.dataset.pg=i;w.dataset.h=Math.round(1000*v0.height/v0.width);w.appendChild(c);body.appendChild(w);paintPage(w);
-    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(job!==pvJob)return;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(job!==pvJob)return;if(marks()?.key&&num(marks().key.pg)===i)keyUI();
   }
 }
 async function openPdf(id,name){
-  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;$('#pvNote').hidden=true;toolsUI();
+  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;voiceStop();pvMsg('');$('#pvNote').hidden=true;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
   try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
     if(isPdf){const L=await loadPdfLib();pdfDoc=await L.getDocument({data:buf}).promise}
@@ -587,7 +594,7 @@ async function openPdf(id,name){
     const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();await drawPdf()}
   catch(err){$('#pvBody').innerHTML='<p class="lbl">This pattern could not be opened here. Check your connection and try again.</p>'}
 }
-$('#pvX').onclick=()=>{pvJob++;$('#pv').close()};
+$('#pvX').onclick=()=>{pvJob++;voiceStop();$('#pv').close()};
 $('#pv').addEventListener('close',()=>{pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
 // ---- markup ----
 const rmMode=(rm,cy)=>{const r=rm.getBoundingClientRect(),z=Math.min(10,r.height/4);return cy<r.top+z?'rt':cy>r.bottom-z?'rb':'mv'};
@@ -606,27 +613,54 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key)}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   return m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};
 }
 function saveMarks(){
   clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
   const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
-  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col}))}catch(e){toast('Could not save your pattern markup.')}
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key)}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
 function commit(){if(!pvM)return;clearTimeout(pvMT);pvMT=setTimeout(saveMarks,500);document.querySelectorAll('#pvBody .pgw').forEach(paintPage);toolsUI()}
 const cOk=c=>MCOL.includes(c)?c:MCOL[0];
-let pvSel=null;const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
+let pvSel=null;
+function keyOk(k){if(!k||typeof k!=='object')return null;const o={pg:Math.max(1,num(k.pg)),x:Math.max(0,num(k.x)),y:Math.max(0,num(k.y)),w:num(k.w),h:num(k.h),min:!!k.min};return o.w>0&&o.h>0?o:null}
+function pvMsg(t){const e=$('#pvVS');e.textContent=t||'';e.hidden=!t}
+function keyUI(){const m=marks(),k=m&&keyOk(m.key),box=$('#pvKey'),body=$('#pvBody');box.hidden=!k;if(!k){body.style.paddingBottom='';return}
+  box.classList.toggle('min',k.min);$('#pvKeyMin').textContent=k.min?'Show':'Hide';
+  const src=document.querySelector(`#pvBody .pgw[data-pg="${k.pg}"] canvas`);const cv=$('#pvKeyC');
+  if(src&&!k.min){const f=src.width/1000,sx=k.x*f,sy=k.y*f,sw=Math.min(k.w*f,src.width-sx),sh=Math.min(k.h*f,src.height-sy);
+    if(sw>0&&sh>0){const dpr=Math.min(2,window.devicePixelRatio||1),maxW=Math.max(100,box.clientWidth-16),maxH=Math.max(60,window.innerHeight*.28),sc=Math.min(maxW/sw*dpr,maxH/sh*dpr,3);
+      cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);cv.style.width=Math.round(sw*sc/dpr)+'px';cv.style.height=Math.round(sh*sc/dpr)+'px';cv.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height)}}
+  body.style.paddingBottom=(box.offsetHeight+24)+'px'}
+$('#pvKeyMin').onclick=()=>{const m=marks();if(!m||!m.key)return;m.key={...m.key,min:!m.key.min};commit()};
+$('#pvKeyDel').onclick=()=>{const m=marks();if(!m||!m.key)return;snap();m.key=null;commit()};
+let DICT=null,pvSR=null;try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{DICT=d}).catch(()=>{})}catch(_){}
+function voiceStop(){try{if(pvSR){pvSR.onend=null;pvSR.abort()}}catch(_){}pvSR=null;try{if(DICT&&DICT.active())DICT.stop()}catch(_){}}
+function voiceTest(){voiceStop();
+  if(DICT){let un1=null,un2=null;pvMsg('Voice test (Claude dictation): starting…');
+    un1=DICT.onFinal(({text})=>{pvMsg('It works (Claude dictation). I heard: "'+String(text).trim()+'"');DICT.stop();un1&&un1();un2&&un2()});
+    un2=DICT.onState(({state,reason})=>{if(state==='listening')pvMsg('Voice test (Claude dictation): listening. Say "next row".');if(state==='idle'&&reason&&reason!=='stopped'){pvMsg('Voice test (Claude dictation) ended: '+reason);un1&&un1();un2&&un2()}});
+    DICT.start().catch(e=>pvMsg('Voice test (Claude dictation) did not start: '+(e&&e.code||'error')));return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){pvMsg('Voice test: speech recognition is not available in this app or browser.');return}
+  pvMsg('Voice test (phone speech): starting… If asked, allow the microphone.');
+  try{const r=pvSR=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;
+    r.onstart=()=>pvMsg('Voice test (phone speech): listening. Say "next row".');
+    r.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';pvMsg('It works (phone speech). I heard: "'+t+'"')};
+    r.onerror=e=>pvMsg('Voice test (phone speech) failed: '+(e.error||'error')+(e.error==='not-allowed'||e.error==='service-not-allowed'?'. The microphone is blocked here.':''));
+    r.onend=()=>{if(pvSR===r)pvSR=null};r.start()}
+  catch(err){pvMsg('Voice test (phone speech) could not start: '+(err&&err.message||'error'))}}const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
 function toolsUI(){
-  const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser']];const m=marks();
+  const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Eraser'],['key','Chart key']];const m=marks();
   $('#pvTools').innerHTML=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+
    MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&m&&m.row?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('')+
-   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button>`;
-  $('#pvBody').classList.toggle('draw',['hl','pen','note','erase'].includes(pvTool));
+   `<button type="button" data-tool="row" aria-pressed="${!!(m&&m.row)}">Markers</button>${m&&m.row?'<button type="button" data-tool="up" aria-label="Move row marker up">▲ Up</button><button type="button" data-tool="down" aria-label="Move row marker down">▼ Down</button><button type="button" data-tool="left" aria-label="Move stitch marker left">◀ Left</button><button type="button" data-tool="right" aria-label="Move stitch marker right">▶ Right</button>':''}<button type="button" data-tool="undo" ${pvUndo.length?'':'disabled'}>Undo</button><button type="button" data-tool="voice">Test voice</button>`;
+  $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','key'].includes(pvTool));keyUI();
 }
 $('#pvTools').addEventListener('click',e=>{
   const c=e.target.closest('[data-col]');if(c&&pvSel){const m=marks();if(m&&m.row){const k=pvSel==='row'?'row':'col',o=k==='row'?m.row:colOk(m.col||{x:500-CW/2}),cur=bc(m[k]&&m[k].c);snap();m[k]={...o,c:cur===c.dataset.col?null:bc(c.dataset.col)};commit()}return}
@@ -639,7 +673,8 @@ $('#pvTools').addEventListener('click',e=>{
   if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null}else{m.col={x:500-CW/2,w:CW};const pgs=[...document.querySelectorAll('#pvBody .pgw')],bt=$('#pvBody').getBoundingClientRect(),mid=bt.top+bt.height/3;
     const w=pgs.find(w=>{const r=w.getBoundingClientRect();return r.bottom>mid})||pgs[0];if(!w){pvUndo.pop();return}const r=w.getBoundingClientRect();m.row={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(+w.dataset.h-RH,(mid-r.top)/r.width*1000)))}}
     commit();return}
-  pvTool=t;toolsUI();
+  if(t==='voice'){voiceTest();return}
+  pvTool=pvTool==='key'&&t==='key'?'scroll':t;toolsUI();if(pvTool==='key')pvMsg('Drag a box around the chart key. It will stay pinned at the bottom while you scroll.');
 });
 const SVGN='http://www.w3.org/2000/svg';
 const pairs=a=>{const o=[];for(let j=0;j+1<a.length;j+=2)o.push([num(a[j]),num(a[j+1])]);return o};
@@ -675,9 +710,10 @@ $('#pvBody').addEventListener('pointerdown',e=>{
   const [x,y]=ptOf(e,w),i=+w.dataset.pg;
   if(pvTool==='erase'){const k=hit(m,i,x,y);if(k>=0){snap();m.items.splice(k,1);commit()}return}
   if(pvTool==='note'){pvNoteAt={pg:i,x,y};openNote(-1);return}
-  if(pvTool!=='hl'&&pvTool!=='pen')return;
+  if(pvTool!=='hl'&&pvTool!=='pen'&&pvTool!=='key')return;
   e.preventDefault();try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}
-  const el=document.createElementNS(SVGN,pvTool==='hl'?'rect':'path');const svg=w.querySelector('svg.mk');
+  const el=document.createElementNS(SVGN,pvTool==='pen'?'path':'rect');const svg=w.querySelector('svg.mk');
+  if(pvTool==='key'){el.setAttribute('fill','rgba(122,101,83,.12)');el.setAttribute('stroke','#5b5047');el.setAttribute('stroke-width','2');el.setAttribute('stroke-dasharray','6 4');el.setAttribute('vector-effect','non-scaling-stroke')}else 
   if(pvTool==='hl'){el.setAttribute('fill',pvColor);el.setAttribute('fill-opacity','.4');el.setAttribute('rx',3)}else{el.setAttribute('fill','none');el.setAttribute('stroke',pvColor);el.setAttribute('stroke-width',3.5);el.setAttribute('stroke-linecap','round')}
   svg.appendChild(el);pvDraw={t:pvTool,w,i,el,s:[x,y],p:[[x,y]]};pvMove(e);
 });
@@ -692,6 +728,7 @@ function pvMove(e){
   if(pvDraw.t==='row'){const m=marks();const pgs=[...document.querySelectorAll('#pvBody .pgw')];const w=pgs.find(w=>{const r=w.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom});if(!w||!m.row)return;
     const [,y]=ptOf(e,w);const RH=rowH(m.row),H=+w.dataset.h,ny={pg:+w.dataset.pg,y:Math.round(Math.max(0,Math.min(H-RH,y-RH/2))),h:RH,c:bc(m.row.c)};if(ny.pg!==m.row.pg||Math.abs(ny.y-m.row.y)>=1){m.row=ny;pvDraw.moved=true;const el=pvDraw.el;if(el.parentNode!==w)w.appendChild(el);el.style.top=(ny.y/H*100)+'%';el.style.height=(RH/H*100)+'%'}return}
   const [x,y]=ptOf(e,pvDraw.w);
+  if(pvDraw.t==='key'){const r=pvDraw.r={x:Math.min(pvDraw.s[0],x),y:Math.min(pvDraw.s[1],y),w:Math.abs(x-pvDraw.s[0]),h:Math.abs(y-pvDraw.s[1])};['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]));return}
   if(pvDraw.t==='hl'){const x0=Math.min(pvDraw.s[0],x),x1=Math.max(pvDraw.s[0],x),yc=(pvDraw.s[1]+y)/2,hh=Math.max(24,Math.abs(y-pvDraw.s[1]));pvDraw.r={x:x0,y:Math.round(yc-hh/2),w:Math.max(4,x1-x0),h:Math.round(hh)};const r=pvDraw.r;['x','y','width','height'].forEach((a,j)=>pvDraw.el.setAttribute(a,[r.x,r.y,r.w,r.h][j]))}
   else{const L=pvDraw.p[pvDraw.p.length-1];if(Math.hypot(L[0]-x,L[1]-y)>=2&&pvDraw.p.length<600){pvDraw.p.push([x,y]);pvDraw.el.setAttribute('d',pathD(pvDraw.p))}}
 }
@@ -699,6 +736,7 @@ $('#pvBody').addEventListener('pointermove',e=>{if(pvDraw&&pvDraw.touch)return;p
 function pvEnd(){
   const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();
   if(d.t==='row'||d.t==='col'){if(d.moved)commit();else{pvUndo.pop();pvSel=pvSel===d.t?null:d.t;commit();if(pvSel)toast('Tap a color dot to color the '+(pvSel==='row'?'row':'stitch')+' marker.')}return}
+  if(d.t==='key'){d.el.remove();if(d.r&&d.r.w>15&&d.r.h>10){snap();m.key={pg:d.i,x:Math.round(d.r.x),y:Math.round(d.r.y),w:Math.round(d.r.w),h:Math.round(d.r.h),min:false};pvTool='scroll';pvMsg('')}commit();return}
   if(d.t==='hl'&&d.r&&d.r.w>6){snap();m.items.push({t:'hl',pg:d.i,c:pvColor,...d.r})}
   else if(d.t==='pen'&&d.p.length>1){snap();m.items.push({t:'pen',pg:d.i,c:pvColor,pts:d.p.flat()})}
   commit();
