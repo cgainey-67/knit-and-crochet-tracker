@@ -136,6 +136,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pvKey .kh button{min-height:34px;padding:0 10px;font-size:13px}
 #pvKey canvas{display:block;margin:0 auto;max-width:100%;background:#fff}
 #pvKey.min canvas{display:none}
+#pvWake{font-size:12px;color:var(--mute);flex-basis:100%;margin-top:-4px}#pvWake:empty{display:none}
 #pvVS{width:100%;font-size:14px;background:var(--blush);border-radius:8px;padding:6px 10px}#pvVS[hidden]{display:none}
 #pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
 #pvNote[hidden]{display:none}
@@ -220,7 +221,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><span id="pvWake" role="status"></span><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvX" class="primary">Close</button><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
 {
@@ -586,6 +587,7 @@ async function drawPdf(){
   }
 }
 async function openPdf(id,name){
+  wakeOn();
   pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;voiceStop();pvMsg('');$('#pvNote').hidden=true;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
   try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
@@ -595,7 +597,7 @@ async function openPdf(id,name){
   catch(err){$('#pvBody').innerHTML='<p class="lbl">This pattern could not be opened here. Check your connection and try again.</p>'}
 }
 $('#pvX').onclick=()=>{pvJob++;voiceStop();$('#pv').close()};
-$('#pv').addEventListener('close',()=>{pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
+$('#pv').addEventListener('close',()=>{wakeOff();pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
 // ---- markup ----
 const rmMode=(rm,cy)=>{const r=rm.getBoundingClientRect(),z=Math.min(10,r.height/4);return cy<r.top+z?'rt':cy>r.bottom-z?'rb':'mv'};
 const CW=40,colW=c=>Math.max(8,Math.min(400,num(c&&c.w)||CW)),colOk=c=>{const w=colW(c);return{x:Math.round(Math.max(0,Math.min(1000-w,num(c&&c.x)))),w}};
@@ -628,6 +630,16 @@ function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(p
 function commit(){if(!pvM)return;clearTimeout(pvMT);pvMT=setTimeout(saveMarks,500);document.querySelectorAll('#pvBody .pgw').forEach(paintPage);toolsUI()}
 const cOk=c=>MCOL.includes(c)?c:MCOL[0];
 let pvSel=null;
+const WAKEVID='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMrbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlV0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHNbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABeG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAThzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArZHsBEAAADAAQAAAMACDxImSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAApAAAAKQAAAABhzdHRzAAAAAAAAAAEAAAACAABAAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAACAAAAAQAAABxzdHN6AAAAAAAAAAAAAAACAAAChgAAAAoAAAAUc3RjbwAAAAAAAAABAAADWwAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAKYbWRhdAAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBb///w9FAAFPf4AAAAAGQZo4CvqA';
+let wakeLock=null,wakeVid=null,wakeWant=false;
+function wakeSay(t){$('#pvWake').textContent=t}
+function wakeVideo(){try{if(!wakeVid){wakeVid=document.createElement('video');wakeVid.setAttribute('playsinline','');wakeVid.setAttribute('muted','');wakeVid.muted=true;wakeVid.loop=true;wakeVid.src=WAKEVID;wakeVid.setAttribute('aria-hidden','true');wakeVid.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';document.body.appendChild(wakeVid)}
+  const pr=wakeVid.play();if(pr&&pr.then)pr.then(()=>{if(wakeWant&&!wakeLock)wakeSay('Screen stays on while this pattern is open.')}).catch(()=>{if(wakeWant&&!wakeLock)wakeSay('Your phone may still go to sleep. You can change Auto-Lock in Settings.')})}catch(_){wakeSay('Your phone may still go to sleep. You can change Auto-Lock in Settings.')}}
+async function wakeOn(){wakeWant=true;wakeSay('');
+  if('wakeLock' in navigator){try{const l=await navigator.wakeLock.request('screen');if(!wakeWant){l.release().catch(()=>{});return}wakeLock=l;l.addEventListener('release',()=>{if(wakeLock===l)wakeLock=null});wakeSay('Screen stays on while this pattern is open.');return}catch(_){}}
+  wakeVideo()}
+function wakeOff(){wakeWant=false;wakeSay('');if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}if(wakeVid){try{wakeVid.pause()}catch(_){}}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeWant&&!wakeLock)wakeOn()});
 function keyOk(k){if(!k||typeof k!=='object')return null;const o={pg:Math.max(1,num(k.pg)),x:Math.max(0,num(k.x)),y:Math.max(0,num(k.y)),w:num(k.w),h:num(k.h),min:!!k.min};return o.w>0&&o.h>0?o:null}
 function pvMsg(t){const e=$('#pvVS');e.textContent=t||'';e.hidden=!t}
 function keyUI(){const m=marks(),k=m&&keyOk(m.key),box=$('#pvKey'),body=$('#pvBody');box.hidden=!k;if(!k){body.style.paddingBottom='';return}
