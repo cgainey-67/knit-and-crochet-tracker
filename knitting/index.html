@@ -148,7 +148,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .pvt .sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;background:var(--c)}
 .pgw{position:relative}
 .pgw svg.mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#pvBody.draw svg.mk{pointer-events:auto;touch-action:none;cursor:crosshair}
+#pvBody.draw svg.mk{pointer-events:auto;touch-action:none;cursor:crosshair}#pvBody.erase .rm,#pvBody.erase .cm,#pvBody.erase .rm *,#pvBody.erase .cm *{pointer-events:none!important}#pvBody.erase .nt{touch-action:none}
 .nt{position:absolute;max-width:45%;background:#fff3a6;color:#2a1a1f;border:1px solid #d9c25b;border-radius:6px;padding:4px 8px;font-size:14px;line-height:1.3;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;transform:translateY(-50%)}
 .rm{mix-blend-mode:multiply;z-index:2;position:absolute;left:-6px;right:-6px;background:rgba(122,101,83,.16);border-top:3px solid #7a6553;border-bottom:3px solid #7a6553;touch-action:none;cursor:ns-resize;display:flex;justify-content:flex-end;align-items:center;gap:4px;padding-right:6px}
 .rm::before{content:'';position:absolute;left:0;right:0;top:-20px;bottom:-20px}
@@ -748,7 +748,7 @@ function toolsUI0(){
     (m.stt&&m.dir!=='written'?`<span class="cnt">Sts <button type="button" data-tool="ns-" aria-label="Fewer stitches across">−</button><b>${nsOf(m)}</b><button type="button" data-tool="ns+" aria-label="More stitches across">+</button></span><span class="cnt">Rows ${nrOf(m)?`<button type="button" data-tool="nr-" aria-label="Fewer rows">−</button><b>${nrOf(m)}</b><button type="button" data-tool="nr+" aria-label="More rows">+</button>`:'<i>set bar ends</i>'}</span>`:'')+
     `<button type="button" class="ic" data-tool="up" aria-label="Move row marker up">▲</button><button type="button" class="ic" data-tool="down" aria-label="Move row marker down">▼</button>${m.dir==='written'?'':'<button type="button" class="ic" data-tool="left" aria-label="Move stitch marker left">◀</button><button type="button" class="ic" data-tool="right" aria-label="Move stitch marker right">▶</button>'}`+dots:'')+undo;
   $('#pvTools').innerHTML=tabs+body;
-  $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','key'].includes(pvTool));keyUI();
+  $('#pvBody').classList.toggle('draw',['hl','pen','note','erase','key'].includes(pvTool));$('#pvBody').classList.toggle('erase',pvTool==='erase');keyUI();
 }
 $('#pvTools').addEventListener('click',e=>{
   const c=e.target.closest('[data-col]');if(c&&pvSel){const m=marks();if(m&&m.row){const k=pvSel==='row'?'row':'col',o=k==='row'?m.row:colOk(m.col||{x:500-CW/2}),cur=bc(m[k]&&m[k].c);snap();m[k]={...o,c:cur===c.dataset.col?null:bc(c.dataset.col)};commit()}return}
@@ -791,7 +791,7 @@ function paintPage(w){
 }
 let pvDraw=null;
 const ptOf=(e,w)=>{const r=w.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.width*1000)]};
-function hit(m,i,x,y){let best=-1,bd=18;
+function hit(m,i,x,y,tol){let best=-1,bd=tol||18;
   m.items.forEach((it,k)=>{if(!it||num(it.pg)!==i)return;let d=1e9;
     if(it.t==='hl'){const dx=Math.max(num(it.x)-x,0,x-num(it.x)-num(it.w)),dy=Math.max(num(it.y)-y,0,y-num(it.y)-num(it.h));d=Math.hypot(dx,dy)}
     else if(it.t==='pen')for(const q of pairs(it.pts||[]))d=Math.min(d,Math.hypot(q[0]-x,q[1]-y));
@@ -810,10 +810,10 @@ $('#pvBody').addEventListener('pointerdown',e=>{
   const cm=e.target.closest('.cm');if(cm){if(e.pointerType==='touch')return;snap();pvDraw={t:'col',moved:false,el:cm,mode:cmMode(cm,e.clientX,e.clientY)};try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
   if(pvSel){pvSel=null;commit()}
   const nt=e.target.closest('.nt');
-  if(nt){if(pvTool==='erase'){snap();m.items.splice(+nt.dataset.k,1);commit()}else openNote(+nt.dataset.k);e.preventDefault();return}
+  if(nt){if(pvTool==='erase'){try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}pvDraw={t:'erase',w,i:+w.dataset.pg,tol:20*1000/Math.max(1,w.getBoundingClientRect().width),did:false};eraseAt(e)}else openNote(+nt.dataset.k);e.preventDefault();return}
   if(!e.target.closest('svg.mk'))return;
   const [x,y]=ptOf(e,w),i=+w.dataset.pg;
-  if(pvTool==='erase'){const k=hit(m,i,x,y);if(k>=0){snap();m.items.splice(k,1);commit()}return}
+  if(pvTool==='erase'){e.preventDefault();try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}pvDraw={t:'erase',w,i,tol:20*1000/Math.max(1,w.getBoundingClientRect().width),did:false};eraseAt(e);return}
   if(pvTool==='note'){pvNoteAt={pg:i,x,y};openNote(-1);return}
   if(pvTool!=='hl'&&pvTool!=='pen'&&pvTool!=='key')return;
   e.preventDefault();try{$('#pvBody').setPointerCapture(e.pointerId)}catch(_){}
@@ -822,8 +822,11 @@ $('#pvBody').addEventListener('pointerdown',e=>{
   if(pvTool==='hl'){el.setAttribute('fill',pvColor);el.setAttribute('fill-opacity','.4');el.setAttribute('rx',3)}else{el.setAttribute('fill','none');el.setAttribute('stroke',pvColor);el.setAttribute('stroke-width',3.5);el.setAttribute('stroke-linecap','round')}
   svg.appendChild(el);pvDraw={t:pvTool,w,i,el,s:[x,y],p:[[x,y]]};pvMove(e);
 });
+function eraseAt(e){const d=pvDraw,m=marks();if(!d||d.t!=='erase'||!m)return;let k=-1;
+  const nt=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.nt');if(nt&&nt.parentNode===d.w)k=+nt.dataset.k;else{const [x,y]=ptOf(e,d.w);k=hit(m,d.i,x,y,d.tol)}
+  if(k>=0&&m.items[k]){if(!d.did){snap();d.did=true}m.items.splice(k,1);paintPage(d.w)}}
 function pvMove(e){
-  if(!pvDraw)return;
+  if(!pvDraw)return;if(pvDraw.t==='erase'){eraseAt(e);return}
   if(pvDraw.t==='col'&&(pvDraw.mode==='ct'||pvDraw.mode==='cb')){const m=marks();if(!m||!m.row)return;const w=pvDraw.el.parentNode;if(!w||!w.dataset)return;const H=+w.dataset.h,[,y]=ptOf(e,w),c=colOk(m.col||{x:500-CW/2});let a=c.y0,b=c.y1==null?H:c.y1;
     if(pvDraw.mode==='ct')a=Math.round(Math.max(0,Math.min(b-40,y)));else b=Math.round(Math.max(a+40,Math.min(H,y)));
     if(a!==c.y0||b!==(c.y1==null?H:c.y1)){m.col={...c,y0:a,y1:(a===0&&b>=H)?null:b,c:bc(m.col&&m.col.c)};m.nr=null;pvDraw.moved=true;pvDraw.el.style.top=(a/H*100)+'%';pvDraw.el.style.height=((b-a)/H*100)+'%'}return}
@@ -844,7 +847,7 @@ function pvMove(e){
 }
 $('#pvBody').addEventListener('pointermove',e=>{if(pvDraw&&pvDraw.touch)return;pvMove(e)});
 function pvEnd(){
-  const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();
+  const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();if(d.t==='erase'){if(d.did)commit();return}
   if(d.t==='row'||d.t==='col'){if(d.moved){if(m&&m.row&&m.stt&&m.dir!=='written')snapNow(m);commit()}else{pvUndo.pop();pvSel=pvSel===d.t?null:d.t;commit();if(pvSel)toast('Tap a color dot to color the '+(pvSel==='row'?'row':'stitch')+' marker.')}return}
   if(d.t==='key'){d.el.remove();if(d.r&&d.r.w>15&&d.r.h>10){m.pins=m.pins||[];if(m.pins.length>=6)toast('You can pin up to 6 sections. Remove one first.');else{snap();m.pins.push({pg:d.i,x:Math.round(d.r.x),y:Math.round(d.r.y),w:Math.round(d.r.w),h:Math.round(d.r.h),min:false,n:'Section '+(m.pins.length+1)});pvMsg('Pinned. Tap its name to rename it.')}pvTool='scroll'}commit();return}
   if(d.t==='hl'&&d.r&&d.r.w>6){snap();m.items.push({t:'hl',pg:d.i,c:pvColor,...d.r})}
