@@ -56,7 +56,8 @@ h2{font-size:clamp(28px,3.4vw,38px)}
 .sub{color:var(--mute);margin-top:6px}
 .sub a{color:var(--teal)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#ctr[hidden]{display:none}
 .fig{position:relative;min-height:300px;background:var(--card);border-radius:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig>button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:zoom-in;background:var(--blush)}
@@ -210,7 +211,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
     <div id="dtop"></div>
     <div class="hero" id="hero">
       <div class="fig" id="swatch"><svg aria-label="Swatch showing progress"></svg><button type="button" id="heroBtn" hidden aria-label="Open project photo"><img id="heroImg" alt="Project photo"></button><button type="button" id="heroAdd" data-act="photo" hidden>+ Add a photo</button></div>
-      <div class="ctr" id="ctr"></div>
+      <div class="ctr" id="ctr" hidden></div>
     </div>
     <div id="dbody"></div>
   </section>
