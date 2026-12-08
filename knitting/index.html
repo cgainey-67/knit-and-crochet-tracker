@@ -212,7 +212,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <section class="det" id="det" aria-live="polite">
     <div id="dtop"></div>
     <div class="hero" id="hero">
-      <div class="fig" id="swatch"><svg aria-label="Swatch showing progress"></svg><button type="button" id="heroBtn" hidden aria-label="Open project photo"><img id="heroImg" alt="Project photo"></button><button type="button" id="heroAdd" data-act="photo" hidden>+ Add a photo</button><div id="heroTools" hidden><button type="button" id="heroChg">Change cover</button><button type="button" id="heroAdj">Adjust</button><span id="heroHint" hidden>Drag the photo to choose what shows</span><button type="button" id="heroDone" class="primary" hidden>Done</button></div></div>
+      <div class="fig" id="swatch"><svg aria-label="Swatch in the project color"></svg><button type="button" id="heroBtn" hidden aria-label="Open project photo"><img id="heroImg" alt="Project photo"></button><button type="button" id="heroAdd" data-act="photo" hidden>+ Add a photo</button><div id="heroTools" hidden><button type="button" id="heroChg">Change cover</button><button type="button" id="heroAdj">Adjust</button><span id="heroHint" hidden>Drag the photo to choose what shows</span><button type="button" id="heroDone" class="primary" hidden>Done</button></div></div>
       <div class="ctr" id="ctr" hidden></div>
     </div>
     <div id="dbody"></div>
@@ -312,7 +312,7 @@ function renderList(){
   const v=visible();
   if(v.length&&!v.some(p=>p.id===sel))sel=v[0].id;
   $('#list').innerHTML=(items.length||mode==='loading'?'':'<p class="empty" style="padding:0 4px">These are examples and are not saved. Add a project to start your own list.</p>')+
-   (v.length?v.map(p=>`<button class="card" data-id="${esc(p.id)}" aria-current="${p.id===sel}"><span class="dot" style="background:${hex(p.color)}"></span><strong>${esc(p.name)}</strong><small><span class="pill ${esc(p.status)}">${esc(STATUS[p.status]||'Planned')}</span> ${CRAFT[craft(p)]}${p.yarnBrand?', '+esc(p.yarnBrand):''}</small><span class="meter" aria-label="${pct(p)}% complete"><i style="width:${pct(p)}%"></i></span></button>`).join(''):`<p class="empty">${mode==='loading'?'Loading…':'No projects match.'}</p>`);
+   (v.length?v.map(p=>`<button class="card" data-id="${esc(p.id)}" aria-current="${p.id===sel}"><span class="dot" style="background:${hex(p.color)}"></span><strong>${esc(p.name)}</strong><small><span class="pill ${esc(p.status)}">${esc(STATUS[p.status]||'Planned')}</span> ${CRAFT[craft(p)]}${p.yarnBrand?', '+esc(p.yarnBrand):''}</small></button>`).join(''):`<p class="empty">${mode==='loading'?'Loading…':'No projects match.'}</p>`);
 }
 function renderDetail(){
   const p=cur();
@@ -401,10 +401,9 @@ function drawSwatch(){
   const p=cur(),W=svg.clientWidth,H=svg.clientHeight;
   if(!p||!W||!H){svg.innerHTML='';return}
   const cr=craft(p)==='crochet',cw=22,rh=13,cols=Math.max(5,Math.floor((W-28)/cw)),rn=Math.max(5,Math.floor((H-36)/(cr?rh+4:rh)));
-  const fill=Math.round(rn*pct(p)/100),c=hex(p.color),x0=(W-cols*cw)/2,yb=H-12;
+  const fill=rn,c=hex(p.color),x0=(W-cols*cw)/2,yb=H-12;
   let s=`<defs><g id="vf"><path d="M2 0Q3 10 11 16Q8 6 6 0Z" fill="${c}"/><path d="M2 0Q3 10 11 16Q8 6 6 0Z" fill="#fff" opacity=".22"/><path d="M20 0Q19 10 11 16Q14 6 16 0Z" fill="${c}"/></g><g id="cf"><path d="M4 1Q11 -2 18 1L16 4Q11 2 6 4Z" fill="${c}"/><rect x="8" y="3" width="6" height="13" rx="3" fill="${c}"/><rect x="8" y="3" width="2.5" height="13" rx="1.2" fill="#fff" opacity=".22"/><path d="M8 8L14 10" stroke="#000" stroke-opacity=".25" stroke-width="1.4"/></g><g id="ce" fill="none" stroke="var(--line)" stroke-width="1.3"><path d="M4 1Q11 -2 18 1L16 4Q11 2 6 4Z"/><rect x="8" y="3" width="6" height="13" rx="3"/></g><g id="ve" fill="none" stroke="var(--line)" stroke-width="1.3"><path d="M2 0Q3 10 11 16Q8 6 6 0Z"/><path d="M20 0Q19 10 11 16Q14 6 16 0Z"/></g></defs>`;
   for(let r=0;r<rn;r++){const y=yb-(r+1)*(cr?rh+4:rh)-3,id=cr?(r<fill?'cf':'ce'):(r<fill?'vf':'ve');for(let k=0;k<cols;k++)s+=`<use href="#${id}" x="${x0+k*cw}" y="${y}"/>`}
-  if(!cr&&fill>0&&fill<rn){const y=yb-fill*rh-6;s+=`<line x1="${x0-12}" y1="${y}" x2="${x0+cols*cw+8}" y2="${y}" stroke="var(--mute)" stroke-width="5" stroke-linecap="round"/><circle cx="${x0+cols*cw+12}" cy="${y}" r="6" fill="var(--mute)"/>`}
   svg.innerHTML=s;
 }
 const ro=new ResizeObserver(drawSwatch);ro.observe(svg);
@@ -802,7 +801,7 @@ function pvMove(e){
 $('#pvBody').addEventListener('pointermove',e=>{if(pvDraw&&pvDraw.touch)return;pvMove(e)});
 function pvEnd(){
   const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();
-  if(d.t==='row'||d.t==='col'){if(d.moved)commit();else{pvUndo.pop();pvSel=pvSel===d.t?null:d.t;commit();if(pvSel)toast('Tap a color dot to color the '+(pvSel==='row'?'row':'stitch')+' marker.')}return}
+  if(d.t==='row'||d.t==='col'){if(d.moved){if(m&&m.row&&m.stt&&m.dir!=='written')snapNow(m);commit()}else{pvUndo.pop();pvSel=pvSel===d.t?null:d.t;commit();if(pvSel)toast('Tap a color dot to color the '+(pvSel==='row'?'row':'stitch')+' marker.')}return}
   if(d.t==='key'){d.el.remove();if(d.r&&d.r.w>15&&d.r.h>10){snap();m.key={pg:d.i,x:Math.round(d.r.x),y:Math.round(d.r.y),w:Math.round(d.r.w),h:Math.round(d.r.h),min:false};pvTool='scroll';pvMsg('')}commit();return}
   if(d.t==='hl'&&d.r&&d.r.w>6){snap();m.items.push({t:'hl',pg:d.i,c:pvColor,...d.r})}
   else if(d.t==='pen'&&d.p.length>1){snap();m.items.push({t:'pen',pg:d.i,c:pvColor,pts:d.p.flat()})}
@@ -873,7 +872,7 @@ function gridBox(pg){const cv=pageCanvas(pg);if(!cv||!cv.width||!cv.height)retur
   const ends=a=>{let M=0;for(const v of a)if(v>M)M=v;if(!M)return null;let lo=-1,hi=-1,n=0,last=-9;for(let i=0;i<a.length;i++)if(a[i]>=M*0.8){if(lo<0)lo=i;hi=i;if(i-last>2)n++;last=i}return n>=3?[lo,hi+1,M]:null};
   const X=ends(runs(W,H,(x,y)=>dk(x,y))),Y=ends(runs(H,W,(y,x)=>dk(x,y)));if(!X||!Y||X[2]<H*0.15||Y[2]<W*0.15)return null;
   return{x0:X[0]/f,x1:X[1]/f,y0:Y[0]/f,y1:Y[1]/f}}
-function autoBars(){const m=marks();if(!m||m.row||m.off||!pdfDoc)return;if(placeBars(m))commit()}
+function autoBars(){const m=marks();if(!m||m.row||m.off||!pdfDoc)return;if(placeBars(m)){if(m.stt&&m.dir!=='written'&&hasGrid(1))snapNow(m);commit()}}
 function autoDir(){const m=marks();if(!m||m.dset||!pdfDoc)return;const g=hasGrid(1);if(g==null)return;const want=g?'chart':'written';if((m.dir==='written'?'written':'chart')===want)return;m.dir=want;if(want==='written'&&pvSel==='col')pvSel=null;commit()}
 function textStep(m,dir){const X=rX(m.row),pg=num(m.row.pg),Ls=textLines(pg,X.x0,X.x1);if(!Ls)return false;const ctr=num(m.row.y)+rowH(m.row)/2;
   let k=Ls.findIndex(l=>ctr>=l[0]&&ctr<=l[1]);
