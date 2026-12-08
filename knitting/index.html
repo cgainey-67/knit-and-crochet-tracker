@@ -62,6 +62,8 @@ h2{font-size:clamp(28px,3.4vw,38px)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig>button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:zoom-in;background:var(--blush)}
 .fig>button img{width:100%;height:100%;object-fit:cover;display:block}
+#heroTools{position:absolute;left:10px;top:10px;right:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2;max-width:calc(100% - 20px)}#heroTools[hidden]{display:none}#heroTools button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.2)}#heroTools button[hidden],#heroTools span[hidden]{display:none}#heroHint{background:var(--bg);border-radius:99px;padding:8px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.fig.adj>button{cursor:move;touch-action:none}.fig.adj>#heroAdd{display:none}
 .fig>button[hidden],.fig>svg[hidden]{display:none}
 .fig>#heroAdd{position:absolute;inset:auto 10px 10px auto;width:auto;height:auto;min-height:40px;padding:0 14px;border-radius:99px;background:var(--bg);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;z-index:2}
 .ctr{background:var(--card);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:center;text-align:center}
@@ -210,7 +212,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <section class="det" id="det" aria-live="polite">
     <div id="dtop"></div>
     <div class="hero" id="hero">
-      <div class="fig" id="swatch"><svg aria-label="Swatch showing progress"></svg><button type="button" id="heroBtn" hidden aria-label="Open project photo"><img id="heroImg" alt="Project photo"></button><button type="button" id="heroAdd" data-act="photo" hidden>+ Add a photo</button></div>
+      <div class="fig" id="swatch"><svg aria-label="Swatch showing progress"></svg><button type="button" id="heroBtn" hidden aria-label="Open project photo"><img id="heroImg" alt="Project photo"></button><button type="button" id="heroAdd" data-act="photo" hidden>+ Add a photo</button><div id="heroTools" hidden><button type="button" id="heroChg">Change cover</button><button type="button" id="heroAdj">Adjust</button><span id="heroHint" hidden>Drag the photo to choose what shows</span><button type="button" id="heroDone" class="primary" hidden>Done</button></div></div>
       <div class="ctr" id="ctr" hidden></div>
     </div>
     <div id="dbody"></div>
@@ -242,7 +244,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <label class="full">Notes<textarea id="f-notes" maxlength="5000"></textarea></label>
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
-<dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
+<dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbCover">Make cover photo</button><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
 <dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div id="pvCtrC" class="ccs" role="group" aria-label="Counter color"></div><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
@@ -339,11 +341,12 @@ function renderDetail(){
    <div style="margin-top:22px"><h3>Notes</h3><p class="notes">${p.notes?esc(p.notes):'<span class="lbl">No notes yet. Use Edit to add some.</span>'}</p></div>
    <div style="margin-top:22px"><h3>Photos</h3><div class="pics">${ri?`<button data-rimg="${esc(ri)}" aria-label="Open Ravelry photo"><img src="${esc(ri)}" alt="Pattern photo from Ravelry" loading="lazy"></button>`:''}${photos.map(id=>{loadPhoto(id);const src=photoSrc(id);return `<button data-photo="${esc(id)}" aria-label="Open photo">${src?`<img src="${esc(src)}" alt="Project photo" loading="lazy">`:'<span class="lbl">Loading…</span>'}</button>`}).join('')}
    ${p.sample?'<span class="add">Add your own project to attach photos</span>':canPhoto()?'<button class="add" data-act="photo">+ Add photos</button>':(photos.length?'':'<span class="lbl">Photos can be added once your projects finish loading.</span>')}</div></div>`;
-  const hero=(photos.length&&photoSrc(photos[photos.length-1]))||ri;
+  const cov=p.cover&&photos.includes(p.cover)?p.cover:null,hid=p.cover==='rav'&&ri?'':(cov||photos[photos.length-1]||''),hero=(p.cover==='rav'&&ri)||(hid&&photoSrc(hid))||ri;
   $('#heroAdd').hidden=!!p.sample||!canPhoto();$('#heroAdd').textContent=photos.length?'+ Add photo':'+ Add a photo';
   $('#heroBtn').hidden=!hero;svg.hidden=!!hero;
   if(hero&&$('#heroImg').getAttribute('src')!==hero)$('#heroImg').src=hero;
-  $('#heroBtn').dataset.id=photos.length?photos[photos.length-1]:'';
+  $('#heroBtn').dataset.id=hid;$('#heroBtn').dataset.rav=hid?'':'1';const cp=p.coverPos||{};$('#heroImg').style.objectPosition=(cp.x??50)+'% '+(cp.y??50)+'%';
+  if(heroAdj&&heroAdj.id!==p.id)heroAdj=null;$('#swatch').classList.toggle('adj',!!heroAdj);$('#heroTools').hidden=!hero||!!p.sample;$('#heroChg').hidden=!!heroAdj||!canPhoto();$('#heroAdj').hidden=!!heroAdj;$('#heroHint').hidden=$('#heroDone').hidden=!heroAdj;
   drawSwatch();
 }
 const yUrl=u=>/^https:\/\/www\.ravelry\.com\/(yarns|people)\//i.test(u||'')?u:'';
@@ -393,7 +396,7 @@ let ravFile=false;
 fetch('ravelry.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&typeof d==='object'){rav=d;ravFile=true;render()}}).catch(()=>{});
 function render(){renderFigs();renderList();renderDetail();renderRav()}
 const svg=$('#swatch svg');
-$('#heroBtn').addEventListener('click',()=>{const b=$('#heroBtn'),id=b.dataset.id;lbId=id||null;$('#lbImg').src=$('#heroImg').src;$('#lbDel').hidden=!id||!canPhoto()||!!cur()?.sample;$('#lb').showModal()});
+$('#heroBtn').addEventListener('click',()=>{if(heroAdj)return;const b=$('#heroBtn'),id=b.dataset.id;lbId=id||null;lbRav=!id;$('#lbImg').src=$('#heroImg').src;$('#lbDel').hidden=!id||!canPhoto()||!!cur()?.sample;lbCoverUI();$('#lb').showModal()});
 function drawSwatch(){
   const p=cur(),W=svg.clientWidth,H=svg.clientHeight;
   if(!p||!W||!H){svg.innerHTML='';return}
@@ -531,12 +534,12 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)
 $('#det').addEventListener('click',e=>{
   const pv=e.target.closest('[data-pdf]');if(pv){const p=cur();const x=(p.patterns||[]).find(y=>y.id===pv.dataset.pdf);openPdf(pv.dataset.pdf,x&&x.name);return}
   const pd=e.target.closest('[data-pdfdel]');if(pd){const p=cur();const id=pd.dataset.pdfdel,old=p.patterns||[];p.patterns=old.filter(y=>y.id!==id);save(p);render();let undone=false;toast('Pattern removed',()=>{undone=true;p.patterns=old;save(p);render()});setTimeout(()=>{if(!undone&&assets)assets.delete(id).catch(()=>{})},7500);return}
-  const rp=e.target.closest('[data-rimg]');if(rp){lbId=null;$('#lbImg').src=rp.dataset.rimg;$('#lbDel').hidden=true;$('#lb').showModal();return}
-  const ph=e.target.closest('[data-photo]');if(ph){lbId=ph.dataset.photo;$('#lbImg').src=photoSrc(lbId);$('#lbDel').hidden=!canPhoto()||!!cur()?.sample;$('#lb').showModal();return}
+  const rp=e.target.closest('[data-rimg]');if(rp){lbId=null;lbRav=true;$('#lbImg').src=rp.dataset.rimg;$('#lbDel').hidden=true;lbCoverUI();$('#lb').showModal();return}
+  const ph=e.target.closest('[data-photo]');if(ph){lbId=ph.dataset.photo;lbRav=false;$('#lbImg').src=photoSrc(lbId);$('#lbDel').hidden=!canPhoto()||!!cur()?.sample;lbCoverUI();$('#lb').showModal();return}
   const a=e.target.closest('[data-act]')?.dataset.act,p=cur();if(!a||!p)return;
   if(a==='plus')bump(1);else if(a==='minus')bump(-1);
   else if(a==='reset'){const old=num(p.rows);p.rows=0;save(p);render();toast('Counter reset',()=>{p.rows=old;save(p);render()})}
-  else if(a==='edit')openForm(p);else if(a==='del')remove(p);else if(a==='photo')$('#photoIn').click();else if(a==='pdf')$('#pdfIn').click();
+  else if(a==='edit')openForm(p);else if(a==='del')remove(p);else if(a==='photo'){coverNext=false;$('#photoIn').click()}else if(a==='pdf')$('#pdfIn').click();
 });
 $('#det').addEventListener('input',e=>{if(e.target.id!=='prog')return;const p=cur();p.progress=num(e.target.value);p.pset=true;save(p,700);renderFigs();renderList();$('#ctr .meter i').style.width=pct(p)+'%';$('#cnt').textContent=pct(p)+'%';drawSwatch()});
 const canPhoto=()=>!!assets||(mode==='db'&&!!DB&&!!UID)||mode==='local';
@@ -576,8 +579,20 @@ async function addPhotos(p,files){
   if(ok)toast(ok===1?'Photo added':ok+' photos added');
 }
 async function removePhotoData(id){try{if(isLocalPhoto(id)){if(mode==='db')await photoRef(id).delete();else localStorage.removeItem('knit-photo-'+id);delete photoCache[id]}else if(assets)await assets.delete(id)}catch(e){}}
-$('#photoIn').addEventListener('change',e=>{const p=cur(),files=[...e.target.files];e.target.value='';if(p&&!p.sample)addPhotos(p,files)});
+$('#photoIn').addEventListener('change',e=>{const p=cur(),files=[...e.target.files],nx=coverNext;coverNext=false;e.target.value='';if(!p||p.sample)return;
+  if(nx&&files.length){const n0=(p.photos||[]).length;addPhotos(p,files.slice(0,1)).then(()=>{const L=p.photos||[];if(L.length>n0){p.cover=L[L.length-1];p.coverPos=null;save(p);render()}})}else addPhotos(p,files)});
 $('#lbClose').onclick=()=>$('#lb').close();
+let lbRav=false,heroAdj=null,coverNext=false;
+function lbCoverUI(){const p=cur(),photos=(p&&p.photos)||[],now=p&&(p.cover==='rav'?'rav':p.cover&&photos.includes(p.cover)?p.cover:photos[photos.length-1]||'rav');$('#lbCover').hidden=!p||!!p.sample||(lbRav?now==='rav':!lbId||now===lbId)}
+$('#lbCover').onclick=()=>{const p=cur();if(!p||p.sample)return;p.cover=lbRav?'rav':lbId;p.coverPos=null;save(p);$('#lb').close();render();toast('Cover photo changed')};
+$('#heroChg').onclick=()=>{coverNext=true;$('#photoIn').click()};
+$('#heroAdj').onclick=()=>{const p=cur();if(!p)return;heroAdj={id:p.id,pos:{x:50,y:50,...(p.coverPos||{})}};render()};
+$('#heroDone').onclick=()=>{const p=cur();if(p&&heroAdj){p.coverPos={x:Math.round(heroAdj.pos.x),y:Math.round(heroAdj.pos.y)};save(p)}heroAdj=null;render()};
+{let d=null;const hb=$('#heroBtn');
+ hb.addEventListener('pointerdown',e=>{if(!heroAdj)return;e.preventDefault();d={x:e.clientX,y:e.clientY,p:{...heroAdj.pos}};try{hb.setPointerCapture(e.pointerId)}catch(_){}});
+ hb.addEventListener('pointermove',e=>{if(!heroAdj||!d)return;const im=$('#heroImg'),r=hb.getBoundingClientRect(),nw=im.naturalWidth||1,nh=im.naturalHeight||1,sc=Math.max(r.width/nw,r.height/nh),ow=nw*sc-r.width,oh=nh*sc-r.height;
+   if(ow>1)heroAdj.pos.x=Math.max(0,Math.min(100,d.p.x-(e.clientX-d.x)/ow*100));if(oh>1)heroAdj.pos.y=Math.max(0,Math.min(100,d.p.y-(e.clientY-d.y)/oh*100));im.style.objectPosition=heroAdj.pos.x+'% '+heroAdj.pos.y+'%'});
+ const up=()=>{d=null};hb.addEventListener('pointerup',up);hb.addEventListener('pointercancel',up)}
 $('#pdfIn').addEventListener('change',async e=>{
   const p=cur(),f=e.target.files[0];e.target.value='';if(!p||!assets||!f)return;
   if(f.size>20*1024*1024){toast('That file is over 20 MB, too large to attach.');return}
