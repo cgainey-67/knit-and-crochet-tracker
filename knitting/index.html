@@ -161,11 +161,13 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .rm .rh{position:absolute;top:50%;width:8px;height:34px;margin-top:-17px;border-radius:99px;background:#7a6553;pointer-events:none}.rm .rh.l{left:-8px}.rm .rh.r{right:-8px}.rm .rh{pointer-events:auto;touch-action:none}.rm .rh::before{content:'';position:absolute;inset:-12px -16px}
 .rm button{position:relative;z-index:1;min-height:34px;min-width:34px;padding:0;font-size:16px;font-weight:800;background:#7a6553;color:#fff;border-color:#7a6553}
 #pvKey{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);padding:6px 8px 8px;display:grid;gap:6px}
-#pvKey[hidden]{display:none}
+#pvKey[hidden]{display:none}#pvKey{max-height:48vh;overflow:auto}#pvKey .pin{display:grid;gap:6px}#pvKey .pin+.pin{border-top:1.5px solid var(--line);padding-top:6px}#pvKey .kn{flex:1;justify-content:flex-start;text-align:left;font-weight:700;background:none;border:0;padding:0 4px!important}
+#pvPinEd,#pvSize{position:absolute;inset:12px 12px auto 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:8;max-height:calc(100% - 24px);overflow:auto}#pvPinEd[hidden],#pvSize[hidden]{display:none}#pvSzL{display:flex;flex-wrap:wrap;gap:8px}#pvSzL button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.szh{position:absolute;background:rgba(255,214,10,.45);outline:2px solid #e0b400;border-radius:3px;pointer-events:none;mix-blend-mode:multiply}
 #pvKey .kh{display:flex;gap:6px;align-items:center}#pvKey .kh strong{flex:1;font-size:14px}
 #pvKey .kh button{min-height:34px;padding:0 10px;font-size:13px}
 #pvKey canvas{display:block;margin:0 auto;max-width:100%;background:#fff}
-#pvKey.min canvas{display:none}
+#pvKey .pin.min canvas{display:none}
 #pvWake{font-size:12px;color:var(--mute);flex-basis:100%;margin-top:-4px;line-height:1.2}#pvWake:empty{display:none}
 #pvTools .cnt{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;background:var(--blush);border-radius:10px;padding:2px 4px 2px 10px}#pvTools .cnt b{min-width:24px;text-align:center}#pvTools .cnt i{font-weight:400;font-style:normal;color:var(--mute);padding-right:6px}#pvTools .cnt button{min-height:32px;min-width:32px;padding:0}
 #pvVS{width:100%;font-size:13px;background:var(--blush);border-radius:8px;padding:6px 10px}#pvVS[hidden]{display:none}
@@ -251,7 +253,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbCover">Make cover photo</button><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvTm" hidden aria-pressed="false">⏱ 0m</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div id="pvCtrC" class="ccs" role="group" aria-label="Counter color"></div><label class="lk"><input type="checkbox" id="pvCtrL"> Move with the row bar</label><div class="lbl">Reminders</div><div id="pvCtrRL"></div><button type="button" id="pvCtrRA" class="ca">+ Add reminder</button><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><div id="pvRem" hidden role="alert"><div><b id="pvRemH"></b><span id="pvRemT"></span></div><button type="button" id="pvRemX" class="primary">OK</button></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvTm" hidden aria-pressed="false">⏱ 0m</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div id="pvCtrC" class="ccs" role="group" aria-label="Counter color"></div><label class="lk"><input type="checkbox" id="pvCtrL"> Move with the row bar</label><div class="lbl">Reminders</div><div id="pvCtrRL"></div><button type="button" id="pvCtrRA" class="ca">+ Add reminder</button><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><div id="pvRem" hidden role="alert"><div><b id="pvRemH"></b><span id="pvRemT"></span></div><button type="button" id="pvRemX" class="primary">OK</button></div><form id="pvPinEd" hidden><label class="lbl" for="pvPinN">Section name</label><input id="pvPinN" maxlength="30" autocomplete="off"><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvPinX">Cancel</button></div></form><div id="pvSize" hidden><strong>Highlight your size</strong><p class="lbl" id="pvSzMsg"></p><div id="pvSzL"></div><div class="acts"><button type="button" id="pvSzX">Close</button></div></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
 <dialog id="bkDlg" aria-labelledby="bkDH"><h2 id="bkDH">Restore this backup?</h2><p id="bkMsg"></p><div class="acts"><button type="button" class="primary" id="bkGo">Restore</button><button type="button" id="bkNo">Cancel</button></div></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
@@ -629,16 +631,16 @@ async function drawPdf(){
     const c=mkPage(i,Math.floor(v.width),Math.floor(v.height),Math.floor(v.width/dpr),Math.floor(v.height/dpr),Math.round(1000*v0.height/v0.width));
     jobs.push(()=>pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise)}
   body.replaceChildren(...ws);ws.forEach(paintPage);keepScroll();
-  for(let i=0;i<jobs.length;i++){await jobs[i]();if(job!==pvJob)return;if(marks()?.key&&num(marks().key.pg)===i+1)keyUI();if(i===0){autoBars();autoDir()}}
+  for(let i=0;i<jobs.length;i++){await jobs[i]();if(job!==pvJob)return;if((marks()?.pins||[]).some(k=>num(k.pg)===i+1))keyUI();if(i===0){autoBars();autoDir()}}
 }
 async function openPdf(id,name){
   wakeOn();
-  pvPid=cur()?.id||null;pvId=id;tmStart(pvPid);pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;pvMsg('');$('#pvNote').hidden=true;$('#pvCtrEd').hidden=true;toolsUI();
+  pvPid=cur()?.id||null;pvId=id;tmStart(pvPid);pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;pvMsg('');$('#pvNote').hidden=true;$('#pvCtrEd').hidden=true;$('#pvPinEd').hidden=true;$('#pvSize').hidden=true;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
   try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
     if(isPdf){const L=await loadPdfLib();pdfDoc=await L.getDocument({data:buf}).promise}
     else{const url=URL.createObjectURL(new Blob([buf]));const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});pdfDoc={numPages:1,img:im}}
-    const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();await drawPdf()}
+    const mk=await loadMarks(id);if(pvId!==id)return;pvM=mk;toolsUI();szData=null;if(!pdfDoc.img)szScan(pdfDoc);await drawPdf()}
   catch(err){$('#pvBody').innerHTML='<p class="lbl">This pattern could not be opened here. Check your connection and try again.</p>'}
 }
 function pvMinUI(){let mn=false;try{mn=localStorage.getItem('hn-pvmin')==='1'}catch(_){}$('#pv .pvh').classList.toggle('min',mn);const b=$('#pvMin');b.textContent=mn?'▾':'▴';b.setAttribute('aria-label',mn?'Show toolbar':'Hide toolbar');b.setAttribute('aria-expanded',String(!mn))}
@@ -663,15 +665,15 @@ let pvM=null,pvMT=null;
 const markRef=id=>DB.doc('data/users/'+UID+'/_marks/items/'+String(id).replace(/[^\w-]/g,'_'));
 async function loadMarks(pid){
   let m=null;
-  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c),...rX(x.row)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:dv(x.dir),knit:x.knit==='round'?'round':'flat',trav:x.trav==='ltr'?'ltr':'rtl',stt:!!x.stt,sttset:!!x.sttset,ns:num(x.ns)||null,nr:num(x.nr)||null,bw:BWS[x.bw]?x.bw:'med',dset:!!x.dset,off:!!x.off,ctr:ctrOk(x.ctr)}}}
+  try{if(mode==='db'&&DB&&UID){const d=await markRef(pid).get();if(d.exists){const x=d.data();m={id:pid,items:JSON.parse(x.items||'[]'),row:x.row&&typeof x.row==='object'?{pg:num(x.row.pg),y:num(x.row.y),h:rowH(x.row),c:bc(x.row.c),...rX(x.row)}:null,col:x.col&&typeof x.col==='object'?{...colOk(x.col),c:bc(x.col.c)}:null,key:keyOk(x.key),dir:dv(x.dir),knit:x.knit==='round'?'round':'flat',trav:x.trav==='ltr'?'ltr':'rtl',stt:!!x.stt,sttset:!!x.sttset,ns:num(x.ns)||null,nr:num(x.nr)||null,bw:BWS[x.bw]?x.bw:'med',dset:!!x.dset,off:!!x.off,ctr:ctrOk(x.ctr),pins:x.pins,sz:Number.isInteger(x.sz)?x.sz:null}}}
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
-  m=m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};if(!m.sttset)m.stt=true;m.ctr=ctrOk(m.ctr);return m;
+  m=m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};if(!m.sttset)m.stt=true;m.ctr=ctrOk(m.ctr);m.pins=pinsOk(m.pins);{const k=keyOk(m.key);if(k&&!m.pins.length)m.pins=[{...k,n:'Chart key'}]}m.key=null;if(!Number.isInteger(m.sz))m.sz=null;return m;
 }
 function saveMarks(m0,pid0){
   if(!m0){clearTimeout(pvMT);pvMT=null}const m=m0||pvM;if(!m)return;
   const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c),...rX(m.row)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:(m0?pid0:pvPid)||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:JSON.stringify(ctrOk(m.ctr)),updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
-  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:ctrOk(m.ctr)}))}catch(e){toast('Could not save your pattern markup.')}
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:(m0?pid0:pvPid)||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:JSON.stringify(ctrOk(m.ctr)),pins:JSON.stringify(pinsOk(m.pins)),sz:Number.isInteger(m.sz)?m.sz:null,updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:ctrOk(m.ctr),pins:pinsOk(m.pins),sz:Number.isInteger(m.sz)?m.sz:null}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
 function snap(){const m=marks();if(!m)return;pvUndo.push(JSON.stringify(m));if(pvUndo.length>60)pvUndo.shift()}
@@ -689,26 +691,59 @@ async function wakeOn(){wakeWant=true;wakeSay('');
 function wakeOff(){wakeWant=false;wakeSay('');if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}if(wakeVid){try{wakeVid.pause()}catch(_){}}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeWant&&!wakeLock)wakeOn()});
 function keyOk(k){if(!k||typeof k!=='object')return null;const o={pg:Math.max(1,num(k.pg)),x:Math.max(0,num(k.x)),y:Math.max(0,num(k.y)),w:num(k.w),h:num(k.h),min:!!k.min};return o.w>0&&o.h>0?o:null}
+function pinsOk(v){if(typeof v==='string')try{v=JSON.parse(v)}catch(_){v=[]}return(Array.isArray(v)?v:[]).map(x=>{const k=keyOk(x);return k?{...k,n:String((x&&x.n)||'Section').slice(0,30)}:null}).filter(Boolean).slice(0,6)}
+const ORD=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
 let pvMsgT=0;function pvMsg(t){const e=$('#pvVS');e.textContent=t||'';e.hidden=!t;clearTimeout(pvMsgT);if(t)pvMsgT=setTimeout(()=>{e.hidden=true},6000)}
-function keyUI(){const m=marks(),k=m&&keyOk(m.key),box=$('#pvKey'),body=$('#pvBody');box.hidden=!k;if(!k){body.style.paddingBottom='';return}
-  box.classList.toggle('min',k.min);$('#pvKeyMin').textContent=k.min?'Show':'Hide';
-  const src=document.querySelector(`#pvBody .pgw[data-pg="${k.pg}"] canvas`);const cv=$('#pvKeyC');
-  if(src&&!k.min){const f=src.width/1000,sx=k.x*f,sy=k.y*f,sw=Math.min(k.w*f,src.width-sx),sh=Math.min(k.h*f,src.height-sy);
-    if(sw>0&&sh>0){const dpr=Math.min(2,window.devicePixelRatio||1),maxW=Math.max(100,box.clientWidth-16),maxH=Math.max(60,window.innerHeight*.28),sc=Math.min(maxW/sw*dpr,maxH/sh*dpr,3);
-      cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);cv.style.width=Math.round(sw*sc/dpr)+'px';cv.style.height=Math.round(sh*sc/dpr)+'px';cv.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height)}}
+function keyUI(){const m=marks(),P=(m&&m.pins)||[],box=$('#pvKey'),body=$('#pvBody');box.hidden=!P.length;if(!P.length){box.innerHTML='';body.style.paddingBottom='';return}
+  box.innerHTML=P.map((k,i)=>`<div class="pin${k.min?' min':''}"><div class="kh"><button type="button" class="kn" data-pa="ren" data-i="${i}" aria-label="Rename ${esc(k.n)}">${esc(k.n)} <span aria-hidden="true" style="opacity:.6;font-weight:400">✎</span></button><button type="button" data-pa="min" data-i="${i}">${k.min?'Show':'Hide'}</button><button type="button" data-pa="del" data-i="${i}">Remove</button></div><canvas data-i="${i}" aria-label="${esc(k.n)}"></canvas></div>`).join('');
+  const open=P.filter(k=>!k.min).length||1,dpr=Math.min(2,window.devicePixelRatio||1),maxW=Math.max(100,box.clientWidth-16),maxH=Math.max(60,window.innerHeight*.32/open);
+  P.forEach((k,i)=>{if(k.min)return;const src=document.querySelector(`#pvBody .pgw[data-pg="${k.pg}"] canvas`),cv=box.querySelector(`canvas[data-i="${i}"]`);if(!src||!cv)return;
+    const f=src.width/1000,sx=k.x*f,sy=k.y*f,sw=Math.min(k.w*f,src.width-sx),sh=Math.min(k.h*f,src.height-sy);if(sw<=0||sh<=0)return;
+    const sc=Math.min(maxW/sw*dpr,maxH/sh*dpr,3);cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);cv.style.width=Math.round(sw*sc/dpr)+'px';cv.style.height=Math.round(sh*sc/dpr)+'px';cv.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height)});
   body.style.paddingBottom=(box.offsetHeight+24)+'px'}
-$('#pvKeyMin').onclick=()=>{const m=marks();if(!m||!m.key)return;m.key={...m.key,min:!m.key.min};commit()};
-$('#pvKeyDel').onclick=()=>{const m=marks();if(!m||!m.key)return;snap();m.key=null;commit()};
+let szData=null,szBusy=null;const szCtx=document.createElement('canvas').getContext('2d');
+const SZN='(?:\\d+(?:\\.\\d+)?(?:\\s?(?:[½¼¾⅓⅔⅛⅜⅝⅞]|\\d\\/\\d))?|[½¼¾⅓⅔⅛⅜⅝⅞]|[-–—])';
+async function szScan(doc){szBusy=doc;const pages={},cnt={},ex={};let total=0;
+  try{const re=new RegExp('('+SZN+')(?:\\s*(?:["”″]|in\\.?|cm|mm))?\\s*[(\\[]\\s*('+SZN+'(?:\\s*[,;]\\s*'+SZN+')+)\\s*[)\\]]','gd'),rn=new RegExp(SZN,'gd');
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);if(pdfDoc!==doc)return;const tc=await pg.getTextContent();if(pdfDoc!==doc)return;
+      const v=pg.getViewport({scale:1}),u=1000/v.width,I=tc.items.filter(t=>typeof t.str==='string');let S='';const map=[];
+      I.forEach((t,ii)=>{for(let c=0;c<t.str.length;c++)map.push([ii,c]);S+=t.str;map.push(null);S+=t.hasEOL?'\n':' '});
+      const box=(a,z,k)=>{const st=map[a];if(!st)return null;const t=I[st[0]],tr=t.transform,L=t.str.length||1,fh=Math.hypot(tr[2],tr[3])||t.height||10,c1=Math.min(L,st[1]+(z-a));
+        const ff=(tc.styles&&tc.styles[t.fontName]&&tc.styles[t.fontName].fontFamily)||'sans-serif';szCtx.font='100px '+ff;const fw=szCtx.measureText(t.str).width||1,mw=n=>szCtx.measureText(t.str.slice(0,n)).width/fw,x0=tr[4]+t.width*mw(st[1]),x1=tr[4]+t.width*mw(c1),p0=v.convertToViewportPoint(x0,tr[5]+fh*.85),p1=v.convertToViewportPoint(x1,tr[5]-fh*.22);
+        const X=Math.min(p0[0],p1[0])*u,Y=Math.min(p0[1],p1[1])*u;return{k,x:X-2,y:Y-1,w:Math.abs(p1[0]-p0[0])*u+4,h:Math.abs(p1[1]-p0[1])*u+2}};
+      let mt;re.lastIndex=0;while((mt=re.exec(S))){const nums=[[mt.indices[1][0],mt.indices[1][1],mt[1]]],g0=mt.indices[2][0];let q;rn.lastIndex=0;while((q=rn.exec(mt[2])))nums.push([g0+q.indices[0][0],g0+q.indices[0][1],q[0]]);
+        const n=nums.length;cnt[n]=(cnt[n]||0)+1;total++;if(!ex[n])ex[n]=nums.map(x=>x[2].trim());
+        nums.forEach((x,k)=>{if(/^[-–—]$/.test(x[2]))return;const b=box(x[0],x[1],k);if(b)(pages[i]=pages[i]||[]).push(b)})}}
+    const L=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b-a)[0]||0;szData={doc,pages,L,ex:ex[L]||[],total}}
+  catch(e){szData={doc,pages:{},L:0,ex:[],total:0}}
+  finally{if(szBusy===doc)szBusy=null}
+  if(pdfDoc===doc){document.querySelectorAll('#pvBody .pgw').forEach(paintPage);if(!$('#pvSize').hidden)szOpen()}}
+function szOpen(){const m=marks();if(!m)return;const P=$('#pvSize'),msg=$('#pvSzMsg'),L=$('#pvSzL');P.hidden=false;
+  if(pdfDoc&&pdfDoc.img){msg.textContent='Size highlighting works on PDF patterns with text. This pattern is a picture, so its numbers can’t be read.';L.innerHTML='';return}
+  if(!szData||szData.doc!==pdfDoc){msg.textContent='Reading the pattern…';L.innerHTML='';return}
+  if(!szData.total){msg.textContent='No size numbers like “36 (40, 44)” were found. This works on PDFs with real text, not scanned pages.';L.innerHTML=m.sz!=null?'<button type="button" data-sz="off">Turn off</button>':'';return}
+  msg.textContent='Found '+szData.total+' size groups, like “'+szData.ex[0]+' ('+szData.ex.slice(1).join(', ')+')”. Pick your size:';
+  L.innerHTML=`<button type="button" data-sz="off" aria-pressed="${m.sz==null}">Off</button>`+szData.ex.map((x,k)=>`<button type="button" data-sz="${k}" aria-pressed="${m.sz===k}">${ORD(k+1)}: ${esc(x)}</button>`).join('')}
+$('#pvSzL').addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;const m=marks();if(!m)return;snap();m.sz=b.dataset.sz==='off'?null:+b.dataset.sz;commit();szOpen();
+  if(m.sz!=null){const n=Object.values(szData&&szData.pages||{}).flat().filter(x=>x.k===m.sz).length;pvMsg('Highlighting '+n+' numbers for the '+ORD(m.sz+1)+' size.')}});
+$('#pvSzX').onclick=()=>{$('#pvSize').hidden=true};
+let pvPinK=-1;
+$('#pvKey').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const m=marks();if(!m||!m.pins)return;const i=+b.dataset.i,k=m.pins[i];if(!k)return;
+  if(b.dataset.pa==='min'){m.pins[i]={...k,min:!k.min};commit()}
+  else if(b.dataset.pa==='del'){snap();m.pins.splice(i,1);commit();toast('Section removed',()=>{const l=pvUndo.pop();if(l&&pvM){pvM=JSON.parse(l);commit()}})}
+  else{pvPinK=i;$('#pvPinN').value=k.n;$('#pvPinEd').hidden=false;$('#pvPinN').focus();$('#pvPinN').select()}});
+$('#pvPinEd').addEventListener('submit',e=>{e.preventDefault();$('#pvPinEd').hidden=true;const m=marks(),k=m&&m.pins&&m.pins[pvPinK];if(!k)return;snap();k.n=$('#pvPinN').value.trim().slice(0,30)||'Section';commit()});
+$('#pvPinX').onclick=()=>{$('#pvPinEd').hidden=true};
 const bc=c=>MCOL.includes(c)?c:null,tint=c=>c?c+'59':'rgba(122,101,83,.16)';
 let pvTab=(()=>{try{return localStorage.getItem('hn-pvtab')==='mk'?'mk':'mu'}catch(_){return 'mu'}})();
 function toolsUI(){toolsUI0();ctrUI()}
 function toolsUI0(){
-  const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Erase'],['key','Key']];const m=marks(),on=!!(m&&m.row);
+  const T=[['scroll','Scroll'],['hl','Highlight'],['pen','Pen'],['note','Note'],['erase','Erase'],['key','Pin'],['size','Size']];const m=marks(),on=!!(m&&m.row);
   const dots=MCOL.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c};background:${c}" aria-label="Color" aria-pressed="${pvSel&&on?bc((pvSel==='row'?m.row:m.col||{}).c)===c:pvColor===c}"></button>`).join('');
   const undo=`<button type="button" class="ic" data-tool="undo" aria-label="Undo" ${pvUndo.length?'':'disabled'}>↶</button>`;
   const tabs=`<button type="button" class="tab" role="tab" data-tab="mu" aria-selected="${pvTab==='mu'}">Markup</button><button type="button" class="tab" role="tab" data-tab="mk" aria-selected="${pvTab==='mk'}">Markers</button><span class="sep"></span>`;
   let body;
-  if(pvTab==='mu')body=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${pvTool===k}">${t}</button>`).join('')+dots+undo;
+  if(pvTab==='mu')body=T.map(([k,t])=>`<button type="button" data-tool="${k}" aria-pressed="${k==='size'?!!(m&&m.sz!=null):pvTool===k}">${k==='size'&&m&&m.sz!=null?'Size: '+ORD(m.sz+1):t}</button>`).join('')+dots+undo;
   else body=`<button type="button" data-tool="row" aria-pressed="${on}">${on?'Turn off':'Turn on'}</button>`+(on?`<button type="button" data-tool="dir" aria-label="Reading direction">${m.dir==='written'?'Written ↓':m.dir==='down'?'Chart ↓':'Chart ↑'}</button>${m.dir==='written'?'':`<button type="button" data-tool="knit" aria-label="Flat or in the round, and which way this row goes">${m.knit==='round'?'Round ←':m.trav==='ltr'?'Flat →':'Flat ←'}</button><button type="button" data-tool="stt" aria-pressed="${!!m.stt}">Stitch taps</button>`}${m.dir==='written'?'':'<button type="button" data-tool="fit">Fit to chart</button>'}<button type="button" data-tool="bw" aria-label="Border thickness">Border: ${({thin:'Thin',med:'Medium',thick:'Thick'})[bwOf(m)]}</button>`+
     (m.stt&&m.dir!=='written'?`<span class="cnt">Sts <button type="button" data-tool="ns-" aria-label="Fewer stitches across">−</button><b>${nsOf(m)}</b><button type="button" data-tool="ns+" aria-label="More stitches across">+</button></span><span class="cnt">Rows ${nrOf(m)?`<button type="button" data-tool="nr-" aria-label="Fewer rows">−</button><b>${nrOf(m)}</b><button type="button" data-tool="nr+" aria-label="More rows">+</button>`:'<i>set bar ends</i>'}</span>`:'')+
     `<button type="button" class="ic" data-tool="up" aria-label="Move row marker up">▲</button><button type="button" class="ic" data-tool="down" aria-label="Move row marker down">▼</button>${m.dir==='written'?'':'<button type="button" class="ic" data-tool="left" aria-label="Move stitch marker left">◀</button><button type="button" class="ic" data-tool="right" aria-label="Move stitch marker right">▶</button>'}`+dots:'')+undo;
@@ -721,6 +756,7 @@ $('#pvTools').addEventListener('click',e=>{
   if(c){pvColor=c.dataset.col;if(pvTool==='scroll'||pvTool==='erase')pvTool='hl';toolsUI();return}
   const tb=e.target.closest('[data-tab]');if(tb){pvTab=tb.dataset.tab==='mk'?'mk':'mu';try{localStorage.setItem('hn-pvtab',pvTab)}catch(_){}if(pvTab==='mk')pvTool='scroll';toolsUI();return}
   const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool,m=marks();if(!m)return;
+  if(t==='size'){if($('#pvSize').hidden)szOpen();else $('#pvSize').hidden=true;return}
   if(t==='undo'){const last=pvUndo.pop();if(last&&pvM){pvM=JSON.parse(last);pvMsg('');commit()}return}
   if(t==='knit'){snap();if(m.knit==='round'){m.knit='flat';m.trav='rtl'}else if(m.trav!=='ltr'){m.trav='ltr'}else{m.knit='round';m.trav='rtl'}commit();pvMsg(m.knit==='round'?'In the round: every row goes right to left.':'Flat: rows go back and forth. This row goes '+(m.trav==='ltr'?'left to right.':'right to left.'));return}
   if(t==='stt'){snap();m.stt=!m.stt;m.sttset=true;if(m.stt)snapNow(m);commit();pvMsg(m.stt?'Stitch taps on. Tap the lower half for the next stitch, the upper half to go back.':'Stitch taps off: taps move whole rows.');return}
@@ -735,13 +771,14 @@ $('#pvTools').addEventListener('click',e=>{
   if(t==='thin'||t==='thick'){if(!m.row)return;const h0=rowH(m.row),h=Math.max(20,Math.min(300,h0+(t==='thick'?20:-20)));if(h===h0)return;snap();const H=+(document.querySelector(`#pvBody .pgw[data-pg="${num(m.row.pg)}"]`)?.dataset.h||1000);m.row={...rX(m.row),pg:num(m.row.pg),y:Math.round(Math.max(0,Math.min(num(m.row.y),H-h))),h,c:bc(m.row.c)};commit();return}
   if(t==='row'){snap();pvSel=null;if(m.row){m.row=null;m.col=null;m.off=true;pvMsg('')}else{if(!placeBars(m)){pvUndo.pop();return}m.off=false;pvMsg('Tap above or below the bar to move it that way.')}
     commit();return}
-  pvTool=pvTool==='key'&&t==='key'?'scroll':t;toolsUI();if(pvTool==='key')pvMsg('Drag a box around the chart key. It will stay pinned at the bottom while you scroll.');
+  pvTool=pvTool==='key'&&t==='key'?'scroll':t;toolsUI();if(pvTool==='key')pvMsg('Drag a box around part of the pattern, like the chart key or a set of instructions. It stays pinned at the bottom while you scroll.');
 });
 const SVGN='http://www.w3.org/2000/svg';
 const pairs=a=>{const o=[];for(let j=0;j+1<a.length;j+=2)o.push([num(a[j]),num(a[j+1])]);return o};
 function pathD(P){return P.length?'M'+P.map(p=>p[0]+' '+p[1]).join('L'):''}
 function paintPage(w){
-  const i=+w.dataset.pg,H=+w.dataset.h,m=marks();w.querySelectorAll('svg.mk,.nt,.rm,.cm').forEach(x=>x.remove());if(!m)return;
+  const i=+w.dataset.pg,H=+w.dataset.h,m=marks();w.querySelectorAll('svg.mk,.nt,.rm,.cm,.szh').forEach(x=>x.remove());if(!m)return;
+  if(m.sz!=null&&szData&&szData.doc===pdfDoc)(szData.pages[i]||[]).forEach(b=>{if(b.k!==m.sz)return;const d=document.createElement('div');d.className='szh';d.style.left=(b.x/10)+'%';d.style.width=(b.w/10)+'%';d.style.top=(b.y/H*100)+'%';d.style.height=(b.h/H*100)+'%';w.appendChild(d)});
   const svg=document.createElementNS(SVGN,'svg');svg.setAttribute('class','mk');svg.setAttribute('viewBox',`0 0 1000 ${H}`);svg.setAttribute('preserveAspectRatio','none');
   m.items.forEach((it,k)=>{if(!it||num(it.pg)!==i)return;
     if(it.t==='hl'){const r=document.createElementNS(SVGN,'rect');r.setAttribute('x',num(it.x));r.setAttribute('y',num(it.y));r.setAttribute('width',num(it.w));r.setAttribute('height',num(it.h));r.setAttribute('rx',3);r.setAttribute('fill',cOk(it.c));r.setAttribute('fill-opacity','.4');r.style.mixBlendMode='multiply';svg.appendChild(r)}
@@ -809,7 +846,7 @@ $('#pvBody').addEventListener('pointermove',e=>{if(pvDraw&&pvDraw.touch)return;p
 function pvEnd(){
   const d=pvDraw;pvDraw=null;if(!d)return;const m=marks();
   if(d.t==='row'||d.t==='col'){if(d.moved){if(m&&m.row&&m.stt&&m.dir!=='written')snapNow(m);commit()}else{pvUndo.pop();pvSel=pvSel===d.t?null:d.t;commit();if(pvSel)toast('Tap a color dot to color the '+(pvSel==='row'?'row':'stitch')+' marker.')}return}
-  if(d.t==='key'){d.el.remove();if(d.r&&d.r.w>15&&d.r.h>10){snap();m.key={pg:d.i,x:Math.round(d.r.x),y:Math.round(d.r.y),w:Math.round(d.r.w),h:Math.round(d.r.h),min:false};pvTool='scroll';pvMsg('')}commit();return}
+  if(d.t==='key'){d.el.remove();if(d.r&&d.r.w>15&&d.r.h>10){m.pins=m.pins||[];if(m.pins.length>=6)toast('You can pin up to 6 sections. Remove one first.');else{snap();m.pins.push({pg:d.i,x:Math.round(d.r.x),y:Math.round(d.r.y),w:Math.round(d.r.w),h:Math.round(d.r.h),min:false,n:'Section '+(m.pins.length+1)});pvMsg('Pinned. Tap its name to rename it.')}pvTool='scroll'}commit();return}
   if(d.t==='hl'&&d.r&&d.r.w>6){snap();m.items.push({t:'hl',pg:d.i,c:pvColor,...d.r})}
   else if(d.t==='pen'&&d.p.length>1){snap();m.items.push({t:'pen',pg:d.i,c:pvColor,pts:d.p.flat()})}
   commit();
@@ -962,7 +999,7 @@ $('#pvBody').addEventListener('touchend',pinchEnd,{capture:true});$('#pvBody').a
 ['gesturestart','gesturechange','gestureend'].forEach(t=>$('#pv').addEventListener(t,e=>e.preventDefault(),{passive:false}));
 $('#lbDel').onclick=async()=>{const p=cur();if(!p||!lbId)return;const id=lbId;$('#lb').close();p.photos=(p.photos||[]).filter(x=>x!==id);save(p);render();await removePhotoData(id);toast('Photo removed')};
 $('#tundo').onclick=()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;if(f)f()};
-document.addEventListener('keydown',e=>{const pv=$('#pv');if(!pv.open||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select')||!$('#pvCtrEd').hidden||!$('#pvNote').hidden)return;
+document.addEventListener('keydown',e=>{const pv=$('#pv');if(!pv.open||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select')||!$('#pvCtrEd').hidden||!$('#pvNote').hidden||!$('#pvPinEd').hidden)return;
   const f=['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;if(!f)return;const m=marks();if(!m||!m.row||!pdfDoc)return;e.preventDefault();
   if(m.stt&&m.dir!=='written')stitchStep(f);else rowStep(f*(m.dir==='written'||m.dir==='down'?1:-1))},true);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;if(e.key==='+'||e.key==='=')bump(1);else if(e.key==='-')bump(-1)});
@@ -994,7 +1031,7 @@ $('#bkSave').onclick=async()=>{if(!dls)return;const L=items.filter(p=>!p.sample)
   const btn=$('#bkSave');btn.disabled=true;let n=0;const tot=L.reduce((a,p)=>a+(p.photos||[]).length,0);
   try{const projects=[],marksOut={};
     for(const p of L){const ph={};for(const id of (p.photos||[])){btn.textContent='Gathering photos '+(++n)+' of '+tot+'…';const d=await photoData(id);if(d)ph[id]=d}
-      projects.push({...p,photoData:ph});for(const pid of patIds(p)){const m=await loadMarks(pid);if(m&&(m.row||(m.items&&m.items.length)||(m.ctr&&m.ctr.length)||m.key))marksOut[pid]={...m,ctr:ctrOk(m.ctr)}}}
+      projects.push({...p,photoData:ph});for(const pid of patIds(p)){const m=await loadMarks(pid);if(m&&(m.row||(m.items&&m.items.length)||(m.ctr&&m.ctr.length)||(m.pins&&m.pins.length)||m.sz!=null))marksOut[pid]={...m,ctr:ctrOk(m.ctr)}}}
     const out=JSON.stringify({app:'hook-and-needle',v:1,saved:new Date().toISOString(),projects,marks:marksOut});
     const d=new Date();btn.textContent='Saving…';
     await dls.save({filename:'hook-and-needle-backup-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json',data:new Blob([out])});
