@@ -107,16 +107,18 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 .primary{background:var(--berry);color:#fff;border-color:var(--berry);font-weight:800}
 #lb img{display:block;max-width:100%;max-height:70dvh;margin:auto}
 #pv{width:min(980px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none}
-#pv{position:fixed;touch-action:manipulation}
+#pv{position:fixed;touch-action:pan-x pan-y}
 #pv[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#pvCtr{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 14px 10px;border-top:1.5px solid var(--line);background:var(--bg)}
+#pvCtr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;max-height:34vh;overflow-y:auto;overscroll-behavior:contain;padding:6px 10px 10px;position:relative;z-index:6;border-top:1.5px solid var(--line);background:var(--bg)}
 #pvCtr[hidden]{display:none}
-#pvCtr .ctr{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:12px;padding:2px;flex:0 0 auto;background:var(--card)}
-#pvCtr .ctr .cn{border:0;background:none;padding:0 6px;min-height:42px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
-#pvCtr .ctr .cv{min-width:30px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-#pvCtr .ctr .pm{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;display:inline-flex;justify-content:center;align-items:center;text-align:center;line-height:1;font-size:22px;font-weight:800}
-#pvCtr>.ca{flex:0 0 auto;min-height:44px;padding:0 12px;font-size:15px}
-#pvCtrEd{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
+#pvCtr .ctr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'n n n' 'm v p';align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:12px;padding:2px 4px 4px;background:var(--card);min-width:0}
+#pvCtr .ctr .cn{grid-area:n}#pvCtr .ctr .pm:first-of-type{grid-area:m}#pvCtr .ctr .cv{grid-area:v}#pvCtr .ctr .pm:last-of-type{grid-area:p}
+#pvCtr .cacts{grid-column:1/-1;display:flex;gap:6px}
+#pvCtr .ctr .cn{border:0;background:none;padding:0 4px;min-height:24px;line-height:1.2;text-align:center;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
+#pvCtr .ctr .cv{flex:0 0 auto;min-width:28px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+#pvCtr .ctr .pm{width:38px;min-width:38px;height:40px;min-height:40px;flex:0 0 auto;padding:0;display:inline-flex;justify-content:center;align-items:center;text-align:center;line-height:1;font-size:22px;font-weight:800}
+#pvCtr .ca{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:15px}
+#pvCtrEd{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:8}
 #pvCtrEd[hidden]{display:none}
 #pvCtrEd .ccs{display:flex;gap:8px;flex-wrap:wrap}#pvCtrEd .ccs button{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:99px;border:2px solid var(--line)}#pvCtrEd .ccs button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .pvh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line)}
@@ -159,7 +161,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pvWake{font-size:12px;color:var(--mute);flex-basis:100%;margin-top:-4px;line-height:1.2}#pvWake:empty{display:none}
 #pvTools .cnt{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;background:var(--blush);border-radius:10px;padding:2px 4px 2px 10px}#pvTools .cnt b{min-width:24px;text-align:center}#pvTools .cnt i{font-weight:400;font-style:normal;color:var(--mute);padding-right:6px}#pvTools .cnt button{min-height:32px;min-width:32px;padding:0}
 #pvVS{width:100%;font-size:13px;background:var(--blush);border-radius:8px;padding:6px 10px}#pvVS[hidden]{display:none}
-#pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:5}
+#pvNote{position:absolute;inset:auto 12px 12px 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:8}
 #pvNote[hidden]{display:none}
 .pats{display:grid;gap:8px}
 .pat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 8px 8px 14px}
@@ -593,12 +595,12 @@ async function drawPdf(){
   const job=++pvJob,body=$('#pvBody');if(!pdfDoc)return;
   body.innerHTML='';const W=Math.max(200,body.clientWidth-24),dpr=Math.min(2,window.devicePixelRatio||1);
   if(pdfDoc.img){const im=pdfDoc.img,iw=im.naturalWidth||1,ih=im.naturalHeight||1,sc=W/iw*pvZoom;const c=document.createElement('canvas');c.width=Math.floor(iw*sc*dpr);c.height=Math.floor(ih*sc*dpr);c.style.width=Math.floor(iw*sc)+'px';c.style.height=Math.floor(ih*sc)+'px';c.setAttribute('aria-label','Chart picture');c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);keyUI();autoBars();autoDir();return}
+    const w=document.createElement('div');w.className='pgw';w.dataset.pg=1;w.dataset.h=Math.round(1000*ih/iw);w.appendChild(c);body.appendChild(w);paintPage(w);keepScroll(true);keyUI();autoBars();autoDir();return}
   for(let i=1;i<=pdfDoc.numPages;i++){
     const pg=await pdfDoc.getPage(i);if(job!==pvJob)return;
     const v0=pg.getViewport({scale:1}),sc=W/v0.width*pvZoom,v=pg.getViewport({scale:sc*dpr});
     const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v.width/dpr)+'px';c.style.height=Math.floor(v.height/dpr)+'px';c.setAttribute('aria-label','Page '+i);
-    const w=document.createElement('div');w.className='pgw';w.dataset.pg=i;w.dataset.h=Math.round(1000*v0.height/v0.width);w.appendChild(c);body.appendChild(w);paintPage(w);
+    const w=document.createElement('div');w.className='pgw';w.dataset.pg=i;w.dataset.h=Math.round(1000*v0.height/v0.width);w.appendChild(c);body.appendChild(w);paintPage(w);keepScroll(i===pdfDoc.numPages);
     await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(job!==pvJob)return;if(marks()?.key&&num(marks().key.pg)===i)keyUI();if(i===1){autoBars();autoDir()}
   }
 }
@@ -888,9 +890,9 @@ $('#pvCtrC').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');
 let pvCtrK=-1;
 function ctrUI(){const el=$('#pvCtr'),m=marks();if(!m){el.hidden=true;$('#pvKey').style.bottom='';return}
   let mn=false;try{mn=localStorage.getItem('hn-ctrmin')==='1'}catch(_){}const C=m.ctr||[];el.hidden=false;
-  el.innerHTML=mn?`<button type="button" class="ca" data-a="min" aria-expanded="false">Counters${C.length?' ('+C.length+')':''} ▴</button>`:
-    C.map((c,i)=>`<div class="ctr"${c.c?` style="background:${c.c}40;border-color:${c.c}"`:''}><button type="button" class="cn" data-a="edit" data-i="${i}" aria-label="Edit ${esc(c.n)}">${esc(c.n)}</button><button type="button" class="pm" data-a="dec" data-i="${i}" aria-label="${esc(c.n)} minus 1">−</button><span class="cv" aria-live="polite">${c.v}</span><button type="button" class="pm" data-a="inc" data-i="${i}" aria-label="${esc(c.n)} plus 1">+</button></div>`).join('')+
-    (C.length<12?'<button type="button" class="ca" data-a="add">+ Counter</button>':'')+'<button type="button" class="ca" data-a="min" aria-label="Hide counters" aria-expanded="true">▾</button>';
+  el.innerHTML=mn?`<div class="cacts"><button type="button" class="ca" data-a="min" aria-expanded="false">Counters${C.length?' ('+C.length+')':''} ▴</button></div>`:
+    C.map((c,i)=>`<div class="ctr"${c.c?` style="background:${c.c}40;border-color:${c.c}"`:''}><button type="button" class="cn" data-a="edit" data-i="${i}" aria-label="Edit, reset or delete ${esc(c.n)}">${esc(c.n)} <span aria-hidden="true" style="opacity:.6;font-weight:400">✎</span></button><button type="button" class="pm" data-a="dec" data-i="${i}" aria-label="${esc(c.n)} minus 1">−</button><span class="cv" aria-live="polite">${c.v}</span><button type="button" class="pm" data-a="inc" data-i="${i}" aria-label="${esc(c.n)} plus 1">+</button></div>`).join('')+
+    '<div class="cacts">'+(C.length<12?'<button type="button" class="ca" data-a="add">+ Counter</button>':'')+'<button type="button" class="ca" data-a="min" aria-label="Hide counters" aria-expanded="true">▾</button></div>';
   $('#pvKey').style.bottom=(el.offsetHeight+12)+'px'}
 $('#pvCtr').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const m=marks();if(!m)return;const a=b.dataset.a,i=+b.dataset.i;m.ctr=m.ctr||[];
   if(a==='min'){try{localStorage.setItem('hn-ctrmin',localStorage.getItem('hn-ctrmin')==='1'?'0':'1')}catch(_){}ctrUI();return}
@@ -903,8 +905,23 @@ $('#pvCtrR').onclick=()=>{const m=marks();$('#pvCtrEd').hidden=true;const c=m&&m
 $('#pvCtrD').onclick=()=>{const m=marks();$('#pvCtrEd').hidden=true;if(m&&m.ctr&&m.ctr[pvCtrK]){snap();m.ctr.splice(pvCtrK,1);commit()}};
 $('#pvNoteX').onclick=()=>{$('#pvNote').hidden=true};
 $('#pvNoteD').onclick=()=>{const m=marks();$('#pvNote').hidden=true;if(m&&pvNoteK>=0){snap();m.items.splice(pvNoteK,1);commit()}};
-$('#pvIn').onclick=()=>{pvZoom=Math.min(3,pvZoom*1.25);drawPdf()};
-$('#pvOut').onclick=()=>{pvZoom=Math.max(.5,pvZoom/1.25);drawPdf()};
+let pvKeep=null;
+function zoomTo(z,cx,cy){const b=$('#pvBody');z=Math.max(.5,Math.min(4,z));if(Math.abs(z-pvZoom)<.01)return;if(cx==null){cx=b.clientWidth/2;cy=b.clientHeight/2}
+  pvKeep={rx:(b.scrollLeft+cx)/Math.max(1,b.scrollWidth),ry:(b.scrollTop+cy)/Math.max(1,b.scrollHeight),cx,cy,f:z/pvZoom,w0:b.scrollWidth,h0:b.scrollHeight};pvZoom=z;drawPdf()}
+function keepScroll(last){const k=pvKeep,b=$('#pvBody');if(!k)return;const W=k.w0*k.f,H=k.h0*k.f,x=k.rx*W-k.cx,y=k.ry*H-k.cy;
+  if(b.scrollHeight<y+b.clientHeight-2&&!last){b.scrollLeft=x;return}b.scrollLeft=x;b.scrollTop=y;pvKeep=null}
+$('#pvIn').onclick=()=>zoomTo(pvZoom*1.25);
+$('#pvOut').onclick=()=>zoomTo(pvZoom/1.25);
+let pvPinch=null;
+const tDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+$('#pvBody').addEventListener('touchstart',e=>{if(e.touches.length!==2||!pdfDoc)return;e.preventDefault();e.stopPropagation();pvTap=null;if(pvDraw){pvDraw=null}
+  const r=$('#pvBody').getBoundingClientRect();pvPinch={d0:Math.max(10,tDist(e.touches)),z0:pvZoom,s:1,px:(e.touches[0].clientX+e.touches[1].clientX)/2,py:(e.touches[0].clientY+e.touches[1].clientY)/2,r}},{passive:false,capture:true});
+$('#pvBody').addEventListener('touchmove',e=>{if(!pvPinch)return;e.preventDefault();e.stopImmediatePropagation();if(e.touches.length<2)return;
+  const P=pvPinch;P.s=Math.max(.5/P.z0,Math.min(4/P.z0,tDist(e.touches)/P.d0));
+  document.querySelectorAll('#pvBody .pgw').forEach(w=>{const q=w.getBoundingClientRect();w.style.transformOrigin=(P.px-q.left)+'px '+(P.py-q.top)+'px';w.style.transform='scale('+P.s+')'})},{passive:false,capture:true});
+const pinchEnd=e=>{if(!pvPinch||(e.touches&&e.touches.length>=2))return;const P=pvPinch;pvPinch=null;document.querySelectorAll('#pvBody .pgw').forEach(w=>{w.style.transform='';w.style.transformOrigin=''});zoomTo(P.z0*P.s,P.px-P.r.left,P.py-P.r.top)};
+$('#pvBody').addEventListener('touchend',pinchEnd,{capture:true});$('#pvBody').addEventListener('touchcancel',pinchEnd,{capture:true});
+['gesturestart','gesturechange','gestureend'].forEach(t=>$('#pv').addEventListener(t,e=>e.preventDefault(),{passive:false}));
 $('#lbDel').onclick=async()=>{const p=cur();if(!p||!lbId)return;const id=lbId;$('#lb').close();p.photos=(p.photos||[]).filter(x=>x!==id);save(p);render();await removePhotoData(id);toast('Photo removed')};
 $('#tundo').onclick=()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;if(f)f()};
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;if(e.key==='+'||e.key==='=')bump(1);else if(e.key==='-')bump(-1)});
