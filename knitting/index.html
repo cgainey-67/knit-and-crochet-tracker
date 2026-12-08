@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hook &amp; Needle</title>
+<meta name="claude:search" content="A knitting and crochet project tracker. Keep projects with yarn, needles, photos and notes, open patterns to mark your row and stitch with movable bars, and keep counters with reminders and a knitting timer. Warm oatmeal tones with a knitted swatch picture. Similar to a row counter or pattern keeper app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
@@ -128,6 +129,8 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pvCtrEd .ccs{display:flex;gap:8px;flex-wrap:wrap}#pvCtrEd .ccs button{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:99px;border:2px solid var(--line)}#pvCtrEd .ccs button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .pvh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line)}
 .pvh>button{min-height:36px;min-width:40px;padding:0 10px;font-size:15px}
+#pvTm{font-size:14px;white-space:nowrap}#pvTm[aria-pressed=true]{background:var(--blush)}
+.bk{padding-block:8px 48px}.bk .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#bkDlg{max-width:440px;border:0;border-radius:18px;padding:22px}#bkDlg .acts{display:flex;gap:10px;margin-top:16px}
 #pv button{-webkit-tap-highlight-color:transparent}
 .pvh.min #pvTools,.pvh.min #pvVS{display:none}
 .pvh strong{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
@@ -220,6 +223,7 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
     <div id="dbody"></div>
   </section>
 </main>
+<section class="bk wrap" aria-labelledby="bkH"><h2 id="bkH">Backup</h2><p class="sub">Save a file with your projects, photos, pattern marks and counters. Pattern files aren’t included.</p><div class="acts"><button type="button" id="bkSave" hidden>Save a backup</button><button type="button" id="bkLoad">Restore a backup</button></div><input type="file" id="bkIn" accept=".json,application/json" hidden></section>
 <section class="rav" id="rav" hidden><div class="wrap"><h2>From Ravelry</h2><p class="sub" id="ravNote"></p><div class="bar" style="margin-top:16px"><div id="ravTabs" style="display:flex;flex-wrap:wrap;gap:8px"></div><input id="ravQ" type="search" placeholder="Search Ravelry patterns" aria-label="Search Ravelry patterns" style="flex:1 1 220px;max-width:340px"></div><div class="rgrid" id="ravGrid"></div><button id="ravMore" style="margin-top:14px" hidden>Show more</button></div></section>
 <input type="file" id="photoIn" accept="image/*" multiple hidden>
 <input type="file" id="pdfIn" accept="application/pdf,.pdf,image/*" hidden>
@@ -247,7 +251,8 @@ details.yd summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14
   <div class="dlgacts"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save project</button></div>
 </form></dialog>
 <dialog id="lb"><img id="lbImg" alt="Project photo"><div class="dlgacts"><button type="button" id="lbCover">Make cover photo</button><button type="button" id="lbDel">Remove photo</button><button type="button" id="lbClose" class="primary">Close</button></div></dialog>
-<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div id="pvCtrC" class="ccs" role="group" aria-label="Counter color"></div><label class="lk"><input type="checkbox" id="pvCtrL"> Move with the row bar</label><div class="lbl">Reminders</div><div id="pvCtrRL"></div><button type="button" id="pvCtrRA" class="ca">+ Add reminder</button><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><div id="pvRem" hidden role="alert"><div><b id="pvRemH"></b><span id="pvRemT"></span></div><button type="button" id="pvRemX" class="primary">OK</button></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="pv" aria-label="Pattern viewer"><div class="pvh"><strong id="pvT">Pattern</strong><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvTm" hidden aria-pressed="false">⏱ 0m</button><button type="button" id="pvMin" aria-label="Hide toolbar" aria-expanded="true">▴</button><button type="button" id="pvX" class="primary">Close</button><span id="pvWake" role="status"></span><div class="pvt" id="pvTools" role="toolbar" aria-label="Markup tools"></div><div id="pvVS" role="status" hidden></div></div><div id="pvBody"></div><div id="pvKey" hidden><div class="kh"><strong>Chart key</strong><button type="button" id="pvKeyMin">Hide</button><button type="button" id="pvKeyDel">Remove</button></div><canvas id="pvKeyC" aria-label="Chart key"></canvas></div><div id="pvCtr" hidden></div><form id="pvCtrEd" hidden><label class="lbl" for="pvCtrN">Counter name</label><input id="pvCtrN" maxlength="30" autocomplete="off"><div id="pvCtrC" class="ccs" role="group" aria-label="Counter color"></div><label class="lk"><input type="checkbox" id="pvCtrL"> Move with the row bar</label><div class="lbl">Reminders</div><div id="pvCtrRL"></div><button type="button" id="pvCtrRA" class="ca">+ Add reminder</button><div class="acts"><button class="primary" type="submit">Save</button><button type="button" id="pvCtrX">Cancel</button><button type="button" id="pvCtrR">Reset to 0</button><button type="button" id="pvCtrD">Delete</button></div></form><div id="pvRem" hidden role="alert"><div><b id="pvRemH"></b><span id="pvRemT"></span></div><button type="button" id="pvRemX" class="primary">OK</button></div><form id="pvNote" hidden><label class="lbl" for="pvNoteT">Note</label><textarea id="pvNoteT" rows="3" maxlength="300"></textarea><div class="acts"><button class="primary" type="submit">Save note</button><button type="button" id="pvNoteX">Cancel</button><button type="button" id="pvNoteD">Delete</button></div></form></dialog>
+<dialog id="bkDlg" aria-labelledby="bkDH"><h2 id="bkDH">Restore this backup?</h2><p id="bkMsg"></p><div class="acts"><button type="button" class="primary" id="bkGo">Restore</button><button type="button" id="bkNo">Cancel</button></div></dialog>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <script>
 {
@@ -338,7 +343,7 @@ function renderDetail(){
   const ri=rImg(p.ravImg)||(p.ravelryId&&rav?rImg([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)?.img):'');
   $('#dbody').innerHTML=`<div style="margin:22px 0"><h3>Pattern</h3><div class="pats">${pats.map(x=>`<div class="pat"><span>${esc(x.name||'Pattern PDF')}</span><button class="primary" data-pdf="${esc(x.id)}">View pattern</button><button data-pdfdel="${esc(x.id)}" aria-label="Remove pattern">Remove</button></div>`).join('')}
    ${p.sample?'<span class="lbl">Add your own project to attach a pattern.</span>':assets?'<button data-act="pdf" style="justify-self:start">+ Attach pattern or chart (PDF or picture)</button>':(pats.length?'':'<span class="lbl">Pattern uploads are not available in this view.</span>')}</div></div>
-   <dl>${MY.length?yAll:dd('Yarn',yarn)}${dd('Suggested yarn',p.suggestedYarn||(p.ravelryId&&rav?([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)||{}).suggested:''))}${MY.length?'':dd('Weight',p.weight)}${MY.length?'':dd('Amount',amt)}${dd(craft(p)==='crochet'?'Hook':'Needles',p.needle)}${dd('Started',fmtDate(p.start))}${dd('Finished',fmtDate(p.finish))}</dl>
+   <dl>${MY.length?yAll:dd('Yarn',yarn)}${dd('Suggested yarn',p.suggestedYarn||(p.ravelryId&&rav?([...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId)||{}).suggested:''))}${MY.length?'':dd('Weight',p.weight)}${MY.length?'':dd('Amount',amt)}${dd(craft(p)==='crochet'?'Hook':'Needles',p.needle)}${dd('Started',fmtDate(p.start))}${dd('Finished',fmtDate(p.finish))}${dd('Time knitted',num(p.time)>=60?fmtT(p.time):'')}</dl>
    ${(h=>h?`<div style="margin-top:22px" class="yd"><h3>Yarn substitutes</h3>${h}</div>`:'')(yarnHelp(p.ravelryId&&rav?[...(rav.projects||[]),...(rav.queue||[]),...(rav.library||[])].find(y=>y.rid===p.ravelryId):null,p.weight,p.yards))}
    <div style="margin-top:22px"><h3>Notes</h3><p class="notes">${p.notes?esc(p.notes):'<span class="lbl">No notes yet. Use Edit to add some.</span>'}</p></div>
    <div style="margin-top:22px"><h3>Photos</h3><div class="pics">${ri?`<button data-rimg="${esc(ri)}" aria-label="Open Ravelry photo"><img src="${esc(ri)}" alt="Pattern photo from Ravelry" loading="lazy"></button>`:''}${photos.map(id=>{loadPhoto(id);const src=photoSrc(id);return `<button data-photo="${esc(id)}" aria-label="Open photo">${src?`<img src="${esc(src)}" alt="Project photo" loading="lazy">`:'<span class="lbl">Loading…</span>'}</button>`}).join('')}
@@ -628,7 +633,7 @@ async function drawPdf(){
 }
 async function openPdf(id,name){
   wakeOn();
-  pvPid=cur()?.id||null;pvId=id;pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;pvMsg('');$('#pvNote').hidden=true;$('#pvCtrEd').hidden=true;toolsUI();
+  pvPid=cur()?.id||null;pvId=id;tmStart(pvPid);pvM=null;pvUndo=[];pvTool='scroll';pvSel=null;pvMsg('');$('#pvNote').hidden=true;$('#pvCtrEd').hidden=true;toolsUI();
   $('#pvT').textContent=name||'Pattern';$('#pvBody').innerHTML='<p class="lbl">Opening pattern…</p>';pvZoom=1;pdfDoc=null;$('#pv').showModal();
   try{const buf=await (await fetch('/_blob/'+encodeURIComponent(id))).arrayBuffer();const head=new Uint8Array(buf.slice(0,5));const isPdf=String.fromCharCode(...head).startsWith('%PDF');
     if(isPdf){const L=await loadPdfLib();pdfDoc=await L.getDocument({data:buf}).promise}
@@ -639,7 +644,7 @@ async function openPdf(id,name){
 function pvMinUI(){let mn=false;try{mn=localStorage.getItem('hn-pvmin')==='1'}catch(_){}$('#pv .pvh').classList.toggle('min',mn);const b=$('#pvMin');b.textContent=mn?'▾':'▴';b.setAttribute('aria-label',mn?'Show toolbar':'Hide toolbar');b.setAttribute('aria-expanded',String(!mn))}
 $('#pvMin').onclick=()=>{let mn=false;try{mn=localStorage.getItem('hn-pvmin')==='1';localStorage.setItem('hn-pvmin',mn?'0':'1')}catch(_){}pvMinUI()};pvMinUI();
 $('#pvX').onclick=()=>{pvJob++;$('#pv').close()};
-$('#pv').addEventListener('close',()=>{wakeOff();pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
+$('#pv').addEventListener('close',()=>{tmStop();wakeOff();pvJob++;pdfDoc=null;if(pvMT)saveMarks();pvM=null;pvPid=null;pvId=null;$('#pvBody').innerHTML=''});
 // ---- markup ----
 const rmMode=(rm,cy,cx)=>{const r=rm.getBoundingClientRect(),zx=Math.min(24,r.width/6);if(cx!=null&&cx<r.left+zx)return 'rl';if(cx!=null&&cx>r.right-zx)return 'rr';const z=Math.min(10,r.height/4);return cy<r.top+z?'rt':cy>r.bottom-z?'rb':'mv'};
 const rX=r=>{let a=Math.max(0,Math.min(1000,num(r&&r.x0))),b=r&&r.x1!=null?Math.max(0,Math.min(1000,num(r.x1))):1000;if(b-a<40){a=0;b=1000}return{x0:Math.round(a),x1:Math.round(b)}};
@@ -662,10 +667,10 @@ async function loadMarks(pid){
     else{const t=localStorage.getItem('knit-marks-'+pid);if(t)m=JSON.parse(t)}}catch(e){}
   m=m||oldMarks(PP(),pid)||{id:pid,items:[],row:null};if(!m.sttset)m.stt=true;m.ctr=ctrOk(m.ctr);return m;
 }
-function saveMarks(){
-  clearTimeout(pvMT);pvMT=null;const m=pvM;if(!m)return;
+function saveMarks(m0,pid0){
+  if(!m0){clearTimeout(pvMT);pvMT=null}const m=m0||pvM;if(!m)return;
   const row=m.row?{pg:num(m.row.pg),y:num(m.row.y),h:rowH(m.row),c:bc(m.row.c),...rX(m.row)}:null,col=m.row?{...colOk(m.col||{x:500-CW/2}),c:bc(m.col&&m.col.c)}:null;
-  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:pvPid||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:JSON.stringify(ctrOk(m.ctr)),updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
+  if(mode==='db'&&DB&&UID)markRef(m.id).set({project:(m0?pid0:pvPid)||'',items:JSON.stringify(m.items),row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:JSON.stringify(ctrOk(m.ctr)),updated:Date.now()}).catch(()=>toast('Could not save your pattern markup. Check your connection.'));
   else try{localStorage.setItem('knit-marks-'+m.id,JSON.stringify({id:m.id,items:m.items,row,col,key:keyOk(m.key),dir:dv(m.dir),knit:m.knit==='round'?'round':'flat',trav:m.trav==='ltr'?'ltr':'rtl',stt:!!m.stt,sttset:!!m.sttset,ns:num(m.ns)||null,nr:num(m.nr)||null,bw:bwOf(m),dset:!!m.dset,off:!!m.off,ctr:ctrOk(m.ctr)}))}catch(e){toast('Could not save your pattern markup.')}
 }
 function marks(){return pvM&&pvM.id===pvId?pvM:null}
@@ -961,6 +966,65 @@ document.addEventListener('keydown',e=>{const pv=$('#pv');if(!pv.open||e.metaKey
   const f=['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;if(!f)return;const m=marks();if(!m||!m.row||!pdfDoc)return;e.preventDefault();
   if(m.stt&&m.dir!=='written')stitchStep(f);else rowStep(f*(m.dir==='written'||m.dir==='down'?1:-1))},true);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog')||e.metaKey||e.ctrlKey)return;if(e.key==='+'||e.key==='=')bump(1);else if(e.key==='-')bump(-1)});
+// ---- knitting timer ----
+const TIDLE=15*60*1000;let tm=null;
+function fmtT(sec){sec=Math.round(num(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+'h '+pad(m)+'m':m+'m'}
+function tmProj(){return tm&&items.find(x=>x.id===tm.pid)}
+function tmUI(){const b=$('#pvTm'),p=tmProj();b.hidden=!p;if(!p)return;const t=num(p.time)+(tm.idle?0:tm.pend)/1000;
+  b.textContent=(tm.paused?'▶ Paused ':tm.idle?'⏸ Idle ':'⏱ ')+fmtT(t);b.setAttribute('aria-label','Knitting time '+fmtT(t)+(tm.paused?', paused. Tap to resume.':'. Tap to pause.'));b.setAttribute('aria-pressed',String(!!tm.paused))}
+function tmCommit(){const p=tmProj();if(!p||tm.idle||tm.pend<1000)return;p.time=Math.round(num(p.time)+tm.pend/1000);tm.pend=0;save(p,1500)}
+function tmTick(){if(!tm)return;const now=Date.now();if(tm.paused||document.hidden){tm.cnt=now;tmUI();return}
+  tm.pend+=now-tm.cnt;tm.cnt=now;if(now-tm.act>TIDLE){tm.pend=0;tm.idle=true}else if(tm.pend>=60000)tmCommit();tmUI()}
+function tmAct(){if(!tm||tm.paused)return;const now=Date.now();if(tm.idle){tm.idle=false;tm.pend=0;tm.cnt=now}else{tm.pend+=now-tm.cnt;tm.cnt=now}tm.act=now;tmCommit();tmUI()}
+function tmStart(pid){tmStop();const p=items.find(x=>x.id===pid);if(!p||p.sample){tmUI();return}const now=Date.now();tm={pid,act:now,cnt:now,pend:0,idle:false,paused:false,iv:setInterval(tmTick,15000)};tmUI()}
+function tmStop(){if(!tm)return;tmTick();tmCommit();clearInterval(tm.iv);tm=null;$('#pvTm').hidden=true;renderDetail()}
+$('#pvTm').onclick=()=>{if(!tm)return;if(tm.paused){tm.paused=false;const n=Date.now();tm.act=tm.cnt=n;tm.idle=false;tm.pend=0}else{tmTick();tmCommit();tm.paused=true}tmUI()};
+$('#pv').addEventListener('pointerdown',e=>{if(e.target.closest('#pvTm'))return;tmAct()},true);
+document.addEventListener('keydown',()=>{if($('#pv').open)tmAct()},true);
+document.addEventListener('visibilitychange',()=>{if(tm&&!document.hidden){tm.cnt=Date.now()}});
+// ---- backup ----
+let dls=null;Promise.resolve(window.claude?.use?.('downloads')).then(d=>{dls=d||null;bkUI()}).catch(()=>{});
+function bkUI(){$('#bkSave').hidden=!dls}
+const toData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function photoData(id){try{if(isLocalPhoto(id)){if(photoCache[id])return photoCache[id];if(mode==='db'&&DB&&UID){const d=await photoRef(id).get();return d.exists?d.data().data:''}return localStorage.getItem('knit-photo-'+id)||''}
+  const r=await fetch('/_blob/'+encodeURIComponent(id));if(!r.ok)return'';return await toData(await imgBlob(await r.blob()))}catch(e){return''}}
+async function imgBlob(bl){if(/^image\//.test(bl.type))return bl;const u=new Uint8Array(await bl.slice(0,12).arrayBuffer()),t=u[0]===0xFF&&u[1]===0xD8?'image/jpeg':u[0]===0x89&&u[1]===0x50?'image/png':u[0]===0x47&&u[1]===0x49?'image/gif':u[8]===0x57&&u[9]===0x45?'image/webp':'';return t?new Blob([bl],{type:t}):bl}
+const patIds=p=>(Array.isArray(p.patterns)?p.patterns:[]).filter(x=>x&&typeof x.id==='string').map(x=>x.id);
+$('#bkSave').onclick=async()=>{if(!dls)return;const L=items.filter(p=>!p.sample);if(!L.length){toast('There are no projects to back up yet.');return}
+  const btn=$('#bkSave');btn.disabled=true;let n=0;const tot=L.reduce((a,p)=>a+(p.photos||[]).length,0);
+  try{const projects=[],marksOut={};
+    for(const p of L){const ph={};for(const id of (p.photos||[])){btn.textContent='Gathering photos '+(++n)+' of '+tot+'…';const d=await photoData(id);if(d)ph[id]=d}
+      projects.push({...p,photoData:ph});for(const pid of patIds(p)){const m=await loadMarks(pid);if(m&&(m.row||(m.items&&m.items.length)||(m.ctr&&m.ctr.length)||m.key))marksOut[pid]={...m,ctr:ctrOk(m.ctr)}}}
+    const out=JSON.stringify({app:'hook-and-needle',v:1,saved:new Date().toISOString(),projects,marks:marksOut});
+    const d=new Date();btn.textContent='Saving…';
+    await dls.save({filename:'hook-and-needle-backup-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json',data:new Blob([out])});
+    toast('Backup saved: '+L.length+(L.length===1?' project':' projects'))}
+  catch(e){const c=e&&e.code;toast(c==='declined'?'Backup not saved.':c==='host_unavailable'?'This app can’t save files. Open Hook & Needle in a browser to save a backup.':c==='rate_limited'?'Please wait a moment and try again.':'The backup could not be saved.')}
+  finally{btn.disabled=false;btn.textContent='Save a backup'}};
+let bkData=null;
+$('#bkLoad').onclick=()=>$('#bkIn').click();
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!x||x.app!=='hook-and-needle'||!Array.isArray(x.projects))throw 0;
+    bkData={projects:x.projects.filter(p=>p&&typeof p==='object'&&typeof p.id==='string'&&!p.sample).slice(0,500),marks:x.marks&&typeof x.marks==='object'?x.marks:{}};
+    const nm=bkData.projects.length,ex=bkData.projects.filter(p=>items.some(i=>i.id===p.id)).length,dt=new Date(x.saved);
+    $('#bkMsg').textContent='This backup'+(isNaN(dt)?'':' from '+dt.toLocaleDateString())+' has '+nm+(nm===1?' project':' projects')+'. '+(ex?ex+(ex===1?' of them is':' of them are')+' already here and will be replaced with the backup version. ':'')+'Projects not in the backup won’t be touched.';
+    $('#bkDlg').showModal()}
+  catch(_){toast('That file isn’t a Hook & Needle backup.')}});
+$('#bkNo').onclick=()=>{bkData=null;$('#bkDlg').close()};
+$('#bkGo').onclick=async()=>{const B=bkData;bkData=null;$('#bkDlg').close();if(!B)return;let n=0;
+  for(const bp of B.projects){toast('Restoring '+(++n)+' of '+B.projects.length+'…');
+    const {photoData:ph0,...rest}=bp,ph=ph0&&typeof ph0==='object'?ph0:{},old=items.find(i=>i.id===bp.id),p={...rest,photos:[]},map={};
+    for(const id of (Array.isArray(bp.photos)?bp.photos:[])){if(typeof id!=='string')continue;
+      if(old&&(old.photos||[]).includes(id)){p.photos.push(id);continue}
+      const d=ph[id];if(typeof d!=='string'||!/^data:(image\/|application\/octet-stream)/.test(d))continue;
+      try{const bl=await imgBlob(await (await fetch(d)).blob());if(!/^image\//.test(bl.type))continue;const file=new File([bl],'photo.'+(bl.type.split('/')[1]||'jpg'),{type:bl.type});
+        if(assets){const r=await assets.upload(file);map[id]=r.id}
+        else{const data=await shrink(file),nid='db-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(mode==='db')await photoRef(nid).set({data,project:p.id});else localStorage.setItem('knit-photo-'+nid,data);photoCache[nid]=data;map[id]=nid}
+        p.photos.push(map[id])}catch(e){}}
+    if(p.cover&&p.cover!=='rav'&&!p.photos.includes(p.cover))p.cover=map[p.cover]||null;
+    for(const pid of patIds(p)){const m=B.marks[pid];if(m&&typeof m==='object'&&!(pvM&&pvM.id===pid))saveMarks({...m,id:pid,items:Array.isArray(m.items)?m.items:[]},p.id)}
+    if(old)Object.keys(old).forEach(k=>delete old[k]);const tgt=old||p;Object.assign(tgt,p);if(!old)items.push(tgt);write(tgt)}
+  render();toast('Restored '+B.projects.length+(B.projects.length===1?' project':' projects'))};
 async function init(){
   const lt=setTimeout(()=>{if(mode==='loading')setNote("Can't reach your saved projects yet. Still trying.")},10000);
   let db=null,user=null,uid=null;
