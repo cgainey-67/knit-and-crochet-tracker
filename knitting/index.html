@@ -125,7 +125,7 @@ dd .yl{display:block}dd .yl+.yl{margin-top:6px}
 #pvCtrEd{position:absolute;inset:12px 12px auto 12px;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px;z-index:8}
 #pvCtrEd[hidden]{display:none}#pvCtrEd{max-height:calc(100% - 24px);overflow:auto}#pvCtrEd .lk{display:flex;gap:8px;align-items:center;font-weight:600}#pvCtrEd .lk input{width:22px;height:22px}
 #pvCtrRL{display:grid;gap:6px}#pvCtrRL .rem{display:grid;grid-template-columns:72px 1fr 40px;gap:6px}#pvCtrRL .rem input{min-width:0}#pvCtrRA{justify-self:start}
-#pvRem{position:absolute;inset:12px 12px auto 12px;z-index:9;background:var(--ink);color:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.35);padding:14px;display:flex;gap:12px;align-items:center}#pvRem[hidden]{display:none}#pvRem>div{flex:1;display:grid;gap:2px}#pvRem b{font-size:15px;opacity:.85}#pvRem span{font-size:18px;font-weight:700}
+#pvRem{position:absolute;inset:auto 12px 12px 12px;z-index:9;background:var(--ink);color:var(--bg);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.35);padding:14px;display:flex;gap:12px;align-items:center}#pvRem[hidden]{display:none}#pvRem>div{flex:1;display:grid;gap:2px}#pvRem b{font-size:15px;opacity:.85}#pvRem span{font-size:18px;font-weight:700}
 #pvCtrEd .ccs{display:flex;gap:8px;flex-wrap:wrap}#pvCtrEd .ccs button{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:99px;border:2px solid var(--line)}#pvCtrEd .ccs button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .pvh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line)}
 .pvh>button{min-height:36px;min-width:40px;padding:0 10px;font-size:15px}
@@ -953,7 +953,7 @@ $('#pvNote').addEventListener('submit',e=>{e.preventDefault();const t=$('#pvNote
   else if(t&&pvNoteAt){snap();m.items.push({t:'note',...pvNoteAt,text:t})}commit()});
 function ctrOk(v){if(typeof v==='string')try{v=JSON.parse(v)}catch(_){v=[]}return(Array.isArray(v)?v:[]).slice(0,12).filter(c=>c&&typeof c==='object').map(c=>({n:String(c.n||'Counter').slice(0,30),v:Math.max(0,Math.min(99999,Math.round(num(c.v)))),c:bc(c.c),l:!!c.l,r:(Array.isArray(c.r)?c.r:[]).filter(x=>x&&num(x.a)>0).slice(0,10).map(x=>({a:Math.min(99999,Math.round(num(x.a))),t:String(x.t||'').slice(0,80)}))}))}
 function ctrMove(c,d){const o=c.v;c.v=Math.max(0,Math.min(99999,c.v+d));if(c.v>o){const h=(c.r||[]).filter(x=>x.a===c.v);if(h.length)remShow(c,h)}}
-function remShow(c,h){$('#pvRemH').textContent=c.n+' reached '+c.v;$('#pvRemT').textContent=h.map(x=>x.t||'Reminder').join(' · ');$('#pvRem').hidden=false;try{navigator.vibrate&&navigator.vibrate(200)}catch(_){}}
+function remShow(c,h){$('#pvRemH').textContent=c.n+' reached '+c.v;$('#pvRemT').textContent=h.map(x=>x.t||'Reminder').join(' · ');$('#pvRem').hidden=false;remPos();try{navigator.vibrate&&navigator.vibrate(200)}catch(_){}}
 $('#pvRemX').onclick=()=>{$('#pvRem').hidden=true};
 function remRow(a,t){const d=document.createElement('div');d.className='rem';d.innerHTML=`<input type="number" min="1" inputmode="numeric" aria-label="When the counter reaches" placeholder="At" value="${a||''}"><input maxlength="80" aria-label="Reminder text" placeholder="Start decreases" value="${esc(t||'')}"><button type="button" aria-label="Remove reminder">✕</button>`;d.lastChild.onclick=()=>d.remove();$('#pvCtrRL').appendChild(d)}
 $('#pvCtrRA').onclick=()=>{remRow();$('#pvCtrRL').lastChild.firstChild.focus()};
@@ -966,7 +966,8 @@ function ctrUI(){const el=$('#pvCtr'),m=marks();if(!m){el.hidden=true;$('#pvKey'
   el.innerHTML=mn?`<div class="cacts"><button type="button" class="ca" data-a="min" aria-expanded="false">Counters${C.length?' ('+C.length+')':''} ▴</button></div>`:
     C.map((c,i)=>`<div class="ctr"${c.c?` style="background:${c.c}40;border-color:${c.c}"`:''}><button type="button" class="cn" data-a="edit" data-i="${i}" aria-label="Edit, reset or delete ${esc(c.n)}">${esc(c.n)} <span aria-hidden="true" style="opacity:.6;font-weight:400">✎</span></button><button type="button" class="pm" data-a="dec" data-i="${i}" aria-label="${esc(c.n)} minus 1">−</button><span class="cv" aria-live="polite">${c.v}</span><button type="button" class="pm" data-a="inc" data-i="${i}" aria-label="${esc(c.n)} plus 1">+</button></div>`).join('')+
     '<div class="cacts">'+(C.length<12?'<button type="button" class="ca" data-a="add">+ Counter</button>':'')+'<button type="button" class="ca" data-a="min" aria-label="Hide counters" aria-expanded="true">▾</button></div>';
-  $('#pvKey').style.bottom=(el.offsetHeight+12)+'px'}
+  $('#pvKey').style.bottom=(el.offsetHeight+12)+'px';remPos()}
+function remPos(){const c=$('#pvCtr');$('#pvRem').style.bottom=((c.hidden?0:c.offsetHeight)+12)+'px'}
 $('#pvCtr').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const m=marks();if(!m)return;const a=b.dataset.a,i=+b.dataset.i;m.ctr=m.ctr||[];
   if(a==='min'){try{localStorage.setItem('hn-ctrmin',localStorage.getItem('hn-ctrmin')==='1'?'0':'1')}catch(_){}ctrUI();return}
   if(a==='inc'||a==='dec'){const c=m.ctr[i];if(!c)return;snap();ctrMove(c,a==='inc'?1:-1);commit();return}
